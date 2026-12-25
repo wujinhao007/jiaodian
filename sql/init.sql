@@ -1,0 +1,121 @@
+-- ============================================
+-- 椒点 —— 农业合作社线上平台 数据库初始化脚本
+-- 执行方式：mysql -u root -p < init.sql
+-- 已存在的旧数据库升级时，先执行 migrations/001_add_product_stock.sql。
+-- ============================================
+
+CREATE DATABASE IF NOT EXISTS jiaodian CHARACTER SET utf8mb4;
+USE jiaodian;
+
+-- 1. 用户表
+CREATE TABLE IF NOT EXISTS users (
+    id       INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL UNIQUE,     -- 登录账号
+    password VARCHAR(100) NOT NULL,           -- BCrypt 哈希后的密码
+    role     VARCHAR(20) NOT NULL,            -- FARMER（农户）/ ADMIN（管理员）
+    name     VARCHAR(50) DEFAULT NULL,        -- 姓名（注册后可在个人资料中补充）
+    phone    VARCHAR(20),
+    address  VARCHAR(255),
+    leader   VARCHAR(50)
+);
+
+-- 2. 农资表（商品）
+CREATE TABLE IF NOT EXISTS products (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    name        VARCHAR(50) NOT NULL,
+    category    VARCHAR(10) NOT NULL,
+    image       VARCHAR(255),
+    unit        VARCHAR(10) NOT NULL,
+    price       DECIMAL(10,2) NOT NULL,
+    description TEXT,
+    stock       INT NOT NULL DEFAULT 0         -- 可预定库存
+);
+
+-- 3. 农资预定单表
+CREATE TABLE IF NOT EXISTS reservations (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    user_id     INT NOT NULL,
+    product_id  INT NOT NULL,
+    quantity    INT NOT NULL,
+    create_time DATETIME NOT NULL,
+    status      VARCHAR(20) NOT NULL DEFAULT 'PENDING',  -- PENDING/APPROVED/REJECTED
+    reviewer_id INT DEFAULT NULL,
+    review_comment VARCHAR(500) DEFAULT NULL,
+    review_time DATETIME DEFAULT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- 4. 农具表
+CREATE TABLE IF NOT EXISTS tools (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    name        VARCHAR(50) NOT NULL,
+    image       VARCHAR(255),
+    unit        VARCHAR(10) NOT NULL,
+    price       DECIMAL(10,2) NOT NULL,       -- 租金
+    description TEXT,
+    stock       INT NOT NULL DEFAULT 0         -- 剩余数量
+);
+
+-- 5. 农具租借单表
+CREATE TABLE IF NOT EXISTS rentals (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    user_id     INT NOT NULL,
+    tool_id     INT NOT NULL,
+    quantity    INT NOT NULL,
+    start_time  DATETIME NOT NULL,             -- 借出时间
+    end_time    DATETIME NOT NULL,             -- 归还时间
+    create_time DATETIME NOT NULL,
+    status      VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    reviewer_id INT DEFAULT NULL,
+    review_comment VARCHAR(500) DEFAULT NULL,
+    review_time DATETIME DEFAULT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (tool_id) REFERENCES tools(id)
+);
+
+-- 6. 消息通知表
+CREATE TABLE IF NOT EXISTS notifications (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    title       VARCHAR(100) NOT NULL,
+    content     TEXT NOT NULL,
+    link        VARCHAR(255),
+    create_time DATETIME NOT NULL
+);
+
+-- 7. 账目表（已建未启用，功能扩展预留）
+CREATE TABLE IF NOT EXISTS accounts (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    user_id     INT NOT NULL,
+    type        VARCHAR(10) NOT NULL,          -- 收入/支出
+    amount      DECIMAL(10,2) NOT NULL,
+    remark      VARCHAR(255),
+    create_time DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- 8. 价格记录表（已建未启用，价格追溯预留）
+CREATE TABLE IF NOT EXISTS price_records (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    product_id  INT NOT NULL,
+    price       DECIMAL(10,2) NOT NULL,
+    create_time DATETIME NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- ============ 测试数据 ============
+
+INSERT INTO products (name, category, unit, price, stock, description) VALUES
+('复合肥', '化肥', '袋', 128.00, 100, '高浓度复合肥，适合辣椒基肥'),
+('尿素', '化肥', '袋', 98.50, 200, '氮肥，追肥用'),
+('辣椒种子', '种子', '包', 15.00, 500, '高辣度朝天椒种子'),
+('敌敌畏', '农药', '瓶', 22.00, 300, '广谱杀虫剂');
+
+INSERT INTO tools (name, unit, price, stock, description) VALUES
+('拖拉机', '台', 200.00, 3, '大型耕地拖拉机'),
+('喷雾器', '台', 30.00, 10, '农药喷洒喷雾器'),
+('收割机', '台', 500.00, 2, '辣椒收割机');
+
+-- 用户数据说明：密码经 BCrypt 哈希，无法在脚本中直接预置。
+-- 请在系统注册页注册账号；如需管理员，注册后执行：
+--   UPDATE users SET role = 'ADMIN' WHERE username = '你的账号';
