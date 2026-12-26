@@ -8,6 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -111,6 +113,24 @@ class ReservationServiceTest {
         assertEquals(400, error.getCode());
         verify(reservationMapper, never()).updatePendingStatus(
                 any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void reservationListsUseJoinedMapperQueries() {
+        User admin = new User();
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        when(reservationMapper.selectPendingWithNames()).thenReturn(List.of());
+        when(reservationMapper.selectMineWithProductName(2L)).thenReturn(List.of());
+
+        reservationService.listPending(1L);
+        reservationService.listMine(2L);
+
+        verify(reservationMapper).selectPendingWithNames();
+        verify(reservationMapper).selectMineWithProductName(2L);
+        verify(reservationMapper, never()).selectList(any());
+        verify(userMapper, never()).selectById(2L);
+        verify(productMapper, never()).selectById(any());
     }
 
     private ReservationRequest request(Long productId, Integer quantity) {

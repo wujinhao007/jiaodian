@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.jiaodian.jiaodian.common.BusinessException;
+import com.jiaodian.jiaodian.dto.ProfileRequest;
 import com.jiaodian.jiaodian.dto.RegisterRequest;
 import com.jiaodian.jiaodian.entity.User;
 import com.jiaodian.jiaodian.mapper.UserMapper;
@@ -43,7 +44,7 @@ class UserServiceTest {
         assertEquals(403, assertThrows(
                 BusinessException.class, () -> userService.delete(1L, 2L)).getCode());
         assertEquals(403, assertThrows(
-                BusinessException.class, () -> userService.update(1L, 2L, new User())).getCode());
+                BusinessException.class, () -> userService.update(1L, 2L, new ProfileRequest())).getCode());
     }
 
     @Test
@@ -62,10 +63,7 @@ class UserServiceTest {
         when(userMapper.selectById(1L)).thenReturn(admin);
         when(userMapper.selectById(2L)).thenReturn(existing);
 
-        User request = new User();
-        request.setUsername("attacker");
-        request.setPassword("new-password");
-        request.setRole("ADMIN");
+        ProfileRequest request = new ProfileRequest();
         request.setName("New name");
         request.setPhone("New phone");
         request.setAddress("New address");
@@ -79,6 +77,27 @@ class UserServiceTest {
         assertEquals("New name", updated.getName());
         assertEquals("New phone", updated.getPhone());
         assertEquals("New address", updated.getAddress());
+    }
+
+    @Test
+    void adminUpdateLeavesOmittedProfileFieldsUnchanged() {
+        User admin = new User();
+        admin.setRole("ADMIN");
+        User existing = new User();
+        existing.setName("Existing name");
+        existing.setPhone("Existing phone");
+        existing.setAddress("Existing address");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        when(userMapper.selectById(2L)).thenReturn(existing);
+
+        ProfileRequest request = new ProfileRequest();
+        request.setPhone("New phone");
+
+        userService.update(1L, 2L, request);
+
+        assertEquals("Existing name", existing.getName());
+        assertEquals("New phone", existing.getPhone());
+        assertEquals("Existing address", existing.getAddress());
     }
 
     @Test

@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 
 import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.ProductRequest;
@@ -35,9 +36,39 @@ class ProductServiceTest {
     private PriceRecordMapper priceRecordMapper;
     @Mock
     private UserMapper userMapper;
+    @Mock
+    private ImageStorageService imageStorageService;
 
     @InjectMocks
     private ProductService productService;
+
+    @Test
+    void adminCanUploadCatalogImage() {
+        User admin = new User();
+        admin.setRole("ADMIN");
+        MockMultipartFile image = new MockMultipartFile(
+                "file", "product.png", "image/png", new byte[] {1});
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        when(imageStorageService.storeCatalogImage(image)).thenReturn("/api/uploads/catalog/image.png");
+
+        String imageUrl = productService.uploadImage(1L, image);
+
+        assertEquals("/api/uploads/catalog/image.png", imageUrl);
+        verify(imageStorageService).storeCatalogImage(image);
+    }
+
+    @Test
+    void farmerCannotUploadCatalogImage() {
+        User farmer = new User();
+        farmer.setRole("FARMER");
+        when(userMapper.selectById(2L)).thenReturn(farmer);
+
+        BusinessException error = assertThrows(
+                BusinessException.class, () -> productService.uploadImage(2L, null));
+
+        assertEquals(403, error.getCode());
+        verify(imageStorageService, never()).storeCatalogImage(any());
+    }
 
     @Test
     void updateChangesProductFieldsOnExistingRecord() {
@@ -45,8 +76,14 @@ class ProductServiceTest {
         admin.setRole("ADMIN");
         Product existing = new Product();
         existing.setId(8L);
+        existing.setStock(6);
+        Product saved = new Product();
+        saved.setId(8L);
+        saved.setName("复合肥");
+        saved.setCategory("化肥");
+        saved.setStock(6);
         when(userMapper.selectById(1L)).thenReturn(admin);
-        when(productMapper.selectById(8L)).thenReturn(existing);
+        when(productMapper.selectById(8L)).thenReturn(existing, saved);
 
         ProductRequest request = new ProductRequest();
         request.setName("复合肥");
@@ -58,12 +95,20 @@ class ProductServiceTest {
 
         Product updated = productService.update(1L, 8L, request);
 
-        assertSame(existing, updated);
+        assertSame(saved, updated);
         assertEquals(8L, updated.getId());
         assertEquals("复合肥", updated.getName());
         assertEquals("化肥", updated.getCategory());
-        assertEquals(20, updated.getStock());
-        verify(productMapper).updateById(existing);
+        assertEquals(6, updated.getStock());
+        verify(productMapper).updateDetails(
+                8L,
+                "复合肥",
+                "化肥",
+                "袋",
+                new BigDecimal("128.00"),
+                "春季用肥",
+                null);
+        verify(productMapper, never()).updateById(existing);
     }
 
     @Test

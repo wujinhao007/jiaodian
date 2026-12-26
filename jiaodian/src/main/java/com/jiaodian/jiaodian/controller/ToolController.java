@@ -34,6 +34,11 @@ public class ToolController {
         return Result.success(toolService.list());
     }
 
+    @GetMapping("/tools/{id}")
+    public Result<Tool> getById(@PathVariable Long id) {
+        return Result.success(toolService.getById(id));
+    }
+
     /**
      * 农具上架 API；使用拦截器写入的用户 ID，由 Service 执行管理员校验和保存。
      *

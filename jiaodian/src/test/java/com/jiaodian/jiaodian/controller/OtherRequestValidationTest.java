@@ -20,6 +20,7 @@ import com.jiaodian.jiaodian.common.GlobalExceptionHandler;
 import com.jiaodian.jiaodian.service.NotificationService;
 import com.jiaodian.jiaodian.service.RentalService;
 import com.jiaodian.jiaodian.service.ReservationService;
+import com.jiaodian.jiaodian.service.UserService;
 
 @ExtendWith(MockitoExtension.class)
 class OtherRequestValidationTest {
@@ -29,6 +30,8 @@ class OtherRequestValidationTest {
     private NotificationService notificationService;
     @Mock
     private ReservationService reservationService;
+    @Mock
+    private UserService userService;
 
     @InjectMocks
     private RentalController rentalController;
@@ -36,13 +39,15 @@ class OtherRequestValidationTest {
     private NotificationController notificationController;
     @InjectMocks
     private ReservationController reservationController;
+    @InjectMocks
+    private UserController userController;
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                        rentalController, notificationController, reservationController)
+                        rentalController, notificationController, reservationController, userController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -77,16 +82,26 @@ class OtherRequestValidationTest {
         mockMvc.perform(post("/notifications")
                         .requestAttr("userId", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"   \",\"content\":\"Body\"}"))
+                        .content("{\"title\":\"   \",\"content\":\"Body\","
+                                + "\"category\":\"COMPANY\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("通知标题不能为空"));
 
         mockMvc.perform(post("/notifications")
                         .requestAttr("userId", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Title\",\"content\":\"   \"}"))
+                        .content("{\"title\":\"Title\",\"content\":\"   \","
+                                + "\"category\":\"COMPANY\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("通知内容不能为空"));
+
+        mockMvc.perform(post("/notifications")
+                        .requestAttr("userId", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Title\",\"content\":\"Body\","
+                                + "\"category\":\"OTHER\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("新闻分类无效"));
 
         verifyNoInteractions(notificationService);
     }
@@ -108,5 +123,16 @@ class OtherRequestValidationTest {
                 .andExpect(jsonPath("$.code").value(400));
 
         verifyNoInteractions(reservationService, rentalService);
+    }
+
+    @Test
+    void rejectsInvalidAdminProfileUpdate() throws Exception {
+        mockMvc.perform(put("/users/2")
+                        .requestAttr("userId", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"phone\":\"not-a-phone\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(userService);
     }
 }

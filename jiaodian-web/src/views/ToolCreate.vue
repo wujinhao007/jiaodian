@@ -35,7 +35,7 @@ async function publishTool() {
 <template>
   <div>
     <h2>上架农具</h2>
-    <router-link to="/admin">← 返回管理后台</router-link>
+    <router-link to="/profile">← 返回个人中心</router-link>
     <input v-model="toolName" placeholder="工具名" />
     <input v-model="toolUnit" placeholder="单位" />
     <input v-model="toolPrice" type="number" step="0.01" placeholder="租金" />

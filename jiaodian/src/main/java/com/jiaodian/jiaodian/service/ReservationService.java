@@ -1,6 +1,5 @@
 package com.jiaodian.jiaodian.service;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -8,11 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.ReservationRequest;
 import com.jiaodian.jiaodian.dto.ReviewRequest;
-import com.jiaodian.jiaodian.entity.Product;
 import com.jiaodian.jiaodian.entity.Reservation;
 import com.jiaodian.jiaodian.entity.User;
 import com.jiaodian.jiaodian.mapper.ProductMapper;
@@ -116,30 +113,7 @@ public class ReservationService {
      */
     public List<ReservationVO> listPending(Long userId) {
         requireAdmin(userId);
-
-        QueryWrapper<Reservation> wrapper = new QueryWrapper<>();
-        wrapper.eq("status", "PENDING");
-        List<Reservation> reservations = reservationMapper.selectList(wrapper);
-        List<ReservationVO> result = new ArrayList<>();
-
-        for (Reservation reservation : reservations) {
-            ReservationVO vo = new ReservationVO();
-            vo.setId(reservation.getId());
-            vo.setQuantity(reservation.getQuantity());
-            vo.setStatus(reservation.getStatus());
-            vo.setCreateTime(reservation.getCreateTime());
-            vo.setReviewComment(reservation.getReviewComment());
-            vo.setReviewTime(reservation.getReviewTime());
-
-            User user = userMapper.selectById(reservation.getUserId());
-            vo.setUserName(user != null ? user.getName() : "未知");
-
-            Product product = productMapper.selectById(reservation.getProductId());
-            vo.setProductName(product != null ? product.getName() : "未知");
-
-            result.add(vo);
-        }
-        return result;
+        return reservationMapper.selectPendingWithNames();
     }
 
     /**
@@ -149,26 +123,7 @@ public class ReservationService {
      * @return user_id 与指定用户一致并包含农资名称的预定列表
      */
     public List<ReservationVO> listMine(Long userId) {
-        QueryWrapper<Reservation> wrapper = new QueryWrapper<>();
-        wrapper.eq("user_id", userId);
-        List<Reservation> reservations = reservationMapper.selectList(wrapper);
-        List<ReservationVO> result = new ArrayList<>();
-
-        for (Reservation reservation : reservations) {
-            ReservationVO vo = new ReservationVO();
-            vo.setId(reservation.getId());
-            vo.setQuantity(reservation.getQuantity());
-            vo.setStatus(reservation.getStatus());
-            vo.setCreateTime(reservation.getCreateTime());
-            vo.setReviewComment(reservation.getReviewComment());
-            vo.setReviewTime(reservation.getReviewTime());
-
-            Product product = productMapper.selectById(reservation.getProductId());
-            vo.setProductName(product != null ? product.getName() : "未知");
-
-            result.add(vo);
-        }
-        return result;
+        return reservationMapper.selectMineWithProductName(userId);
     }
 
     /**

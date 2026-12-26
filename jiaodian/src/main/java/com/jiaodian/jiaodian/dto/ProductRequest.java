@@ -3,6 +3,7 @@ package com.jiaodian.jiaodian.dto;
 import java.math.BigDecimal;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -29,6 +30,7 @@ public class ProductRequest {
     /** 单价，使用十进制定点数避免浮点金额误差。 */
     @NotNull(message = "农资价格不能为空")
     @DecimalMin(value = "0.00", message = "农资价格不能小于 0")
+    @Digits(integer = 8, fraction = 2, message = "农资价格最多支持 8 位整数和 2 位小数")
     private BigDecimal price;
     /** 可供预定的库存数量。 */
     @NotNull(message = "农资库存不能为空")

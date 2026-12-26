@@ -91,8 +91,8 @@ public class UserController {
     public Result<User> update(
             @RequestAttribute("userId") Long userId,
             @PathVariable Long id,
-            @RequestBody User user) {
-        return Result.success(userService.update(userId, id, user));
+            @Valid @RequestBody ProfileRequest request) {
+        return Result.success(userService.update(userId, id, request));
     }
 
     /**

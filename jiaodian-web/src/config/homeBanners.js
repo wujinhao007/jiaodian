@@ -1,0 +1,40 @@
+const homeBanners = [
+  {
+    id: 'chili-harvest',
+    image: '/images/home-banner-1.png',
+    alt: '成熟的红辣椒挂在枝头',
+    title: '椒香好品质，来自田间',
+    description: '浏览合作社农资目录，在线查看商品与库存信息。',
+    buttonText: '浏览农资',
+    href: '/products',
+    order: 1,
+    enabled: true,
+    imagePosition: 'center 20%',
+  },
+  {
+    id: 'growing-fields',
+    image: '/images/home-banner-2.png',
+    alt: '合作社辣椒种植田间景象',
+    title: '走进田间，了解合作社服务',
+    description: '农资查询、农具租借与合作社通知、行业新闻，一站掌握。',
+    buttonText: '查看农具',
+    href: '/tools',
+    order: 2,
+    enabled: true,
+    imagePosition: 'center 20%',
+  },
+  {
+    id: 'fresh-produce',
+    image: '/images/home-banner-3.png',
+    alt: '阳光下的新鲜辣椒',
+    title: '让农事服务，更便捷',
+    description: '登录平台提交申请，随时查看办理进度。',
+    buttonText: '进入平台',
+    href: '/login',
+    order: 3,
+    enabled: true,
+    imagePosition: 'center 20%',
+  },
+]
+
+export default homeBanners

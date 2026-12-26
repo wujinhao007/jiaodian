@@ -34,6 +34,14 @@ public class ToolService {
         return toolMapper.selectList(null);
     }
 
+    public Tool getById(Long id) {
+        Tool tool = toolMapper.selectById(id);
+        if (tool == null) {
+            throw new BusinessException(404, "农具不存在");
+        }
+        return tool;
+    }
+
     /**
      * 管理员上架农具；验证角色后将 DTO 字段复制到实体并插入数据库。
      *

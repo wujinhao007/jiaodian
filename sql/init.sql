@@ -1,7 +1,7 @@
 -- ============================================
 -- 椒点 —— 农业合作社线上平台 数据库初始化脚本
 -- 执行方式：mysql -u root -p < init.sql
--- 已存在的旧数据库升级时，先执行 migrations/001_add_product_stock.sql。
+-- 已存在的旧数据库升级时，请按 README.md 中列出的顺序执行 sql/migrations/。
 -- ============================================
 
 CREATE DATABASE IF NOT EXISTS jiaodian CHARACTER SET utf8mb4;
@@ -29,6 +29,23 @@ CREATE TABLE IF NOT EXISTS products (
     price       DECIMAL(10,2) NOT NULL,
     description TEXT,
     stock       INT NOT NULL DEFAULT 0         -- 可预定库存
+);
+
+-- 2.1 产品中心品类
+CREATE TABLE IF NOT EXISTS produce_categories (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    slug        VARCHAR(60) NOT NULL UNIQUE,
+    name        VARCHAR(50) NOT NULL,
+    image       VARCHAR(255),
+    description VARCHAR(2000) NOT NULL DEFAULT ''
+);
+
+-- 2.2 合作社精美图集
+CREATE TABLE IF NOT EXISTS gallery_photos (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title       VARCHAR(100) NOT NULL,
+    image       VARCHAR(255) NOT NULL,
+    description VARCHAR(500) NOT NULL DEFAULT ''
 );
 
 -- 3. 农资预定单表
@@ -79,6 +96,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     id          INT PRIMARY KEY AUTO_INCREMENT,
     title       VARCHAR(100) NOT NULL,
     content     TEXT NOT NULL,
+    category    VARCHAR(20) NOT NULL DEFAULT 'COMPANY',
     link        VARCHAR(255),
     create_time DATETIME NOT NULL
 );
@@ -115,6 +133,11 @@ INSERT INTO tools (name, unit, price, stock, description) VALUES
 ('拖拉机', '台', 200.00, 3, '大型耕地拖拉机'),
 ('喷雾器', '台', 30.00, 10, '农药喷洒喷雾器'),
 ('收割机', '台', 500.00, 2, '辣椒收割机');
+
+INSERT INTO gallery_photos (title, image, description) VALUES
+('田间生机', '/images/produce/xiaomi-la.jpg', '红绿相间的辣椒在枝叶间生长。'),
+('丰收时节', '/images/produce/chaotianjiao.jpg', '阳光下成熟的红色辣椒。'),
+('绿色种植', '/images/produce/erjingtiao.jpg', '枝头挂满青绿色辣椒。');
 
 -- 用户数据说明：密码经 BCrypt 哈希，无法在脚本中直接预置。
 -- 请在系统注册页注册账号；如需管理员，注册后执行：

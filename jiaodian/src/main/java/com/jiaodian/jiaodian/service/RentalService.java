@@ -1,6 +1,5 @@
 package com.jiaodian.jiaodian.service;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -8,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.RentalRequest;
 import com.jiaodian.jiaodian.dto.ReviewRequest;
@@ -118,32 +116,7 @@ public class RentalService {
      */
     public List<RentalVO> listPending(Long userId) {
         requireAdmin(userId);
-
-        QueryWrapper<Rental> wrapper = new QueryWrapper<>();
-        wrapper.eq("status", "PENDING");
-        List<Rental> rentals = rentalMapper.selectList(wrapper);
-        List<RentalVO> result = new ArrayList<>();
-
-        for (Rental rental : rentals) {
-            RentalVO vo = new RentalVO();
-            vo.setId(rental.getId());
-            vo.setQuantity(rental.getQuantity());
-            vo.setStartTime(rental.getStartTime());
-            vo.setEndTime(rental.getEndTime());
-            vo.setCreateTime(rental.getCreateTime());
-            vo.setStatus(rental.getStatus());
-            vo.setReviewComment(rental.getReviewComment());
-            vo.setReviewTime(rental.getReviewTime());
-
-            User user = userMapper.selectById(rental.getUserId());
-            vo.setUserName(user != null ? user.getName() : "未知");
-
-            Tool tool = toolMapper.selectById(rental.getToolId());
-            vo.setToolName(tool != null ? tool.getName() : "未知");
-
-            result.add(vo);
-        }
-        return result;
+        return rentalMapper.selectPendingWithNames();
     }
 
     /**
@@ -153,28 +126,7 @@ public class RentalService {
      * @return user_id 与指定用户一致的租借展示列表
      */
     public List<RentalVO> listMine(Long userId) {
-        QueryWrapper<Rental> wrapper = new QueryWrapper<>();
-        wrapper.eq("user_id", userId);
-        List<Rental> rentals = rentalMapper.selectList(wrapper);
-        List<RentalVO> result = new ArrayList<>();
-
-        for (Rental rental : rentals) {
-            RentalVO vo = new RentalVO();
-            vo.setId(rental.getId());
-            vo.setQuantity(rental.getQuantity());
-            vo.setStartTime(rental.getStartTime());
-            vo.setEndTime(rental.getEndTime());
-            vo.setCreateTime(rental.getCreateTime());
-            vo.setStatus(rental.getStatus());
-            vo.setReviewComment(rental.getReviewComment());
-            vo.setReviewTime(rental.getReviewTime());
-
-            Tool tool = toolMapper.selectById(rental.getToolId());
-            vo.setToolName(tool != null ? tool.getName() : "未知");
-
-            result.add(vo);
-        }
-        return result;
+        return rentalMapper.selectMineWithToolName(userId);
     }
 
     /**

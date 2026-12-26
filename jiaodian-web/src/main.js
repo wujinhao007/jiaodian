@@ -18,11 +18,17 @@ axios.interceptors.response.use(
   (error) => {
     const url = error.config?.url || ''
     const isAuthRequest = /\/auth\/(login|register)(?:\?|$)/.test(url)
-    if (error.response?.status === 401 && !isAuthRequest) {
+    const token = localStorage.getItem('token')
+    if (error.response?.status === 401 && !isAuthRequest && token) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
-      window.location.assign(`/login?redirect=${encodeURIComponent(currentPath)}`)
+      const currentRoute = router.resolve(window.location.pathname)
+      const requiresAuth = currentRoute.meta.requiresAuth || currentRoute.meta.requiresAdmin
+      const destination = requiresAuth
+        ? `/login?redirect=${encodeURIComponent(currentPath)}`
+        : currentPath
+      window.location.assign(destination)
     }
     return Promise.reject(error)
   },

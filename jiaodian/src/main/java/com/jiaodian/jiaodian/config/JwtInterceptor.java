@@ -30,10 +30,11 @@ public class JwtInterceptor implements HandlerInterceptor {
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
-        String header = request.getHeader("Authorization");
-        if (isPublicRead(request) && (header == null || header.isBlank())) {
+        if (isPublicRead(request)) {
             return true;
         }
+
+        String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {
             response.setStatus(401);
             response.setContentType("application/json;charset=UTF-8");
@@ -61,7 +62,13 @@ public class JwtInterceptor implements HandlerInterceptor {
         return "/products".equals(path)
                 || path.matches("/products/\\d+")
                 || "/tools".equals(path)
-                || "/notifications".equals(path);
+                || path.matches("/tools/\\d+")
+                || "/produce-categories".equals(path)
+                || "/gallery-photos".equals(path)
+                || path.matches("/produce-categories/[^/]+")
+                || "/notifications".equals(path)
+                || path.startsWith("/uploads/news/")
+                || path.startsWith("/uploads/catalog/");
     }
 }
 

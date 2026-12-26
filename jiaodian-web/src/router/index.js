@@ -9,12 +9,19 @@ import ReviewList from '../views/ReviewList.vue'
 import MyReservations from '../views/MyReservations.vue'
 import MyRentals from '../views/MyRentals.vue'
 import ToolList from '../views/ToolList.vue'
-import ToolCreate from '../views/ToolCreate.vue'
+import ToolDetail from '../views/ToolDetail.vue'
 import RentalReview from '../views/RentalReview.vue'
-import NoticeList from '../views/NoticeList.vue'
+import BusinessCenter from '../views/BusinessCenter.vue'
+import NewsCenter from '../views/NewsCenter.vue'
+import NewsCategory from '../views/NewsCategory.vue'
 import NoticeCreate from '../views/NoticeCreate.vue'
 import Profile from '../views/Profile.vue'
-import Admin from '../views/Admin.vue'
+import FarmerManagement from '../views/FarmerManagement.vue'
+import ProduceCenter from '../views/ProduceCenter.vue'
+import ProduceCategory from '../views/ProduceCategory.vue'
+import ProduceCategoryCreate from '../views/ProduceCategoryCreate.vue'
+import ProduceCategoryManagement from '../views/ProduceCategoryManagement.vue'
+import GalleryManagement from '../views/GalleryManagement.vue'
 
 // 前端页面路由表：将浏览器路径映射到业务页面组件。
 const routes = [
@@ -29,18 +36,37 @@ const routes = [
     { path: '/mine', component: MyReservations, meta: { requiresAuth: true }},
     { path: '/my-rentals', component: MyRentals, meta: { requiresAuth: true }},
     { path: '/tools', component: ToolList },
-    { path: '/tool-create', component: ToolCreate, meta: { requiresAdmin: true }},
+    { path: '/tools/:id', component: ToolDetail },
+    { path: '/business', component: BusinessCenter },
+    { path: '/tool-create', redirect: { path: '/product-create', query: { type: 'tool' }}, meta: { requiresAdmin: true }},
     { path: '/rental-review', component: RentalReview, meta: { requiresAdmin: true }},
-    { path: '/notices', component: NoticeList },
+    { path: '/news', component: NewsCenter },
+    { path: '/news/:category(company|industry)', component: NewsCategory },
+    { path: '/produce-category-create', component: ProduceCategoryCreate, meta: { requiresAdmin: true }},
+    { path: '/produce-category-management', component: ProduceCategoryManagement, meta: { requiresAdmin: true }},
+    { path: '/produce', component: ProduceCenter },
+    { path: '/produce/:category', component: ProduceCategory },
+    { path: '/news-management', component: NoticeCreate, meta: { requiresAdmin: true }},
     { path: '/notice-create', component: NoticeCreate, meta: { requiresAdmin: true }},
     { path: '/profile', component: Profile, meta: { requiresAuth: true }},
-    { path: '/admin', component: Admin, meta: { requiresAdmin: true }},
+    { path: '/admin', redirect: '/profile', meta: { requiresAdmin: true }},
+    { path: '/farmer-management', component: FarmerManagement, meta: { requiresAdmin: true }},
+    { path: '/gallery-management', component: GalleryManagement, meta: { requiresAdmin: true }},
     { path: '/:pathMatch(.*)*', redirect: '/' },
 
 ]
 // 使用 HTML5 history 路由，页面切换时由 Vue Router 处理，无需整页刷新。
 const router = createRouter({
     history: createWebHistory(),
+    scrollBehavior(to, from, savedPosition) {
+        if (savedPosition) {
+            return savedPosition
+        }
+        if (to.hash) {
+            return { el: to.hash, behavior: 'smooth' }
+        }
+        return { top: 0 }
+    },
     routes
 })
 

@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 /** 用户业务层；集中处理用户查询、资料维护、注册密码处理和登录认证。 */
 @Service
 public class UserService {
+    private static final BCryptPasswordEncoder PASSWORD_ENCODER = new BCryptPasswordEncoder();
+
     @Autowired
     private UserMapper userMapper;
     @Autowired
@@ -76,16 +78,22 @@ public class UserService {
      * @return 更新后的用户对象
      * @throws BusinessException 操作者不是管理员或目标用户不存在时抛出异常
      */
-    public User update(Long userId, Long id, User req) {
+    public User update(Long userId, Long id, ProfileRequest req) {
         requireAdmin(userId);
         User dbUser = userMapper.selectById(id);
         if (dbUser == null) {
             throw new BusinessException(404, "用户不存在");
         }
 
-        dbUser.setName(req.getName());
-        dbUser.setPhone(req.getPhone());
-        dbUser.setAddress(req.getAddress());
+        if (req.getName() != null) {
+            dbUser.setName(req.getName());
+        }
+        if (req.getPhone() != null) {
+            dbUser.setPhone(req.getPhone());
+        }
+        if (req.getAddress() != null) {
+            dbUser.setAddress(req.getAddress());
+        }
         userMapper.updateById(dbUser);
         return dbUser;
     }
@@ -132,7 +140,7 @@ public class UserService {
         if (rawPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BusinessException(400, "密码不能超过 72 个 UTF-8 字节");
         }
-        String hashedPassword = new BCryptPasswordEncoder().encode(rawPassword);
+        String hashedPassword = PASSWORD_ENCODER.encode(rawPassword);
 
         User user = new User();
         user.setUsername(username);
@@ -166,15 +174,14 @@ public class UserService {
         }
 
         // 验证登录密码
-        boolean ok = new BCryptPasswordEncoder()
-                .matches(request.getPassword(), dbUser.getPassword());
+        boolean ok = PASSWORD_ENCODER.matches(request.getPassword(), dbUser.getPassword());
         if (!ok) {
             throw new BusinessException(401, "用户名或密码错误");
         }
 
         // 生成登录令牌
         String token = jwtUtil.createToken(dbUser.getId());
-        LoginResult lr =new LoginResult();
+        LoginResult lr = new LoginResult();
         lr.setToken(token);
         lr.setUser(dbUser);
         return lr;

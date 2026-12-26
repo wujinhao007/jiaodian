@@ -15,7 +15,12 @@ class JwtInterceptorTest {
 
     @Test
     void allowsAnonymousReadOnlyCatalogRequests() throws Exception {
-        for (String path : new String[] {"/products", "/products/12", "/tools", "/notifications"}) {
+        for (String path : new String[] {
+                "/products", "/products/12", "/tools", "/tools/12",
+                "/produce-categories", "/produce-categories/xiaomi-la", "/gallery-photos",
+                "/notifications",
+                "/uploads/news/image.png", "/uploads/catalog/image.png"
+        }) {
             MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
             MockHttpServletResponse response = new MockHttpServletResponse();
             assertTrue(interceptor.preHandle(request, response, new Object()), path);
@@ -32,12 +37,12 @@ class JwtInterceptorTest {
     }
 
     @Test
-    void rejectsInvalidTokensEvenForPublicReads() throws Exception {
+    void ignoresInvalidTokensForPublicReads() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/products");
         request.addHeader("Authorization", "Bearer invalid");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        assertFalse(interceptor.preHandle(request, response, new Object()));
-        org.junit.jupiter.api.Assertions.assertEquals(401, response.getStatus());
+        assertTrue(interceptor.preHandle(request, response, new Object()));
+        org.junit.jupiter.api.Assertions.assertEquals(200, response.getStatus());
     }
 }

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Date;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -85,6 +86,24 @@ class RentalServiceTest {
         assertEquals("暂不可用", reviewed.getReviewComment());
         assertEquals(1L, reviewed.getReviewerId());
         org.junit.jupiter.api.Assertions.assertNotNull(reviewed.getReviewTime());
+    }
+
+    @Test
+    void rentalListsUseJoinedMapperQueries() {
+        com.jiaodian.jiaodian.entity.User admin = new com.jiaodian.jiaodian.entity.User();
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        when(rentalMapper.selectPendingWithNames()).thenReturn(List.of());
+        when(rentalMapper.selectMineWithToolName(2L)).thenReturn(List.of());
+
+        rentalService.listPending(1L);
+        rentalService.listMine(2L);
+
+        verify(rentalMapper).selectPendingWithNames();
+        verify(rentalMapper).selectMineWithToolName(2L);
+        verify(rentalMapper, never()).selectList(any());
+        verify(userMapper, never()).selectById(2L);
+        verify(toolMapper, never()).selectById(any());
     }
 
     private RentalRequest request(Date startTime, Date endTime, Integer quantity) {

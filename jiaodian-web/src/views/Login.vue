@@ -10,8 +10,7 @@ const errorMessage = ref("");
 const route = useRoute();
 
 /**
- * 提交用户名和密码进行登录；成功后保存服务端返回的 token 与 user，
- * 再整页跳转到通知中心，使 App.vue 重新读取用户角色并刷新导航。
+ * 登录成功后保存服务端凭证，并进入原目标页面或默认个人中心。
  */
 async function handleLogin() {
   if (!username.value.trim() || !password.value) {
@@ -27,8 +26,18 @@ async function handleLogin() {
     });
     localStorage.setItem("token", res.data.data.token);
     localStorage.setItem("user", JSON.stringify(res.data.data.user));
-    const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/";
-    window.location.assign(redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/");
+    const fallback = "/profile";
+    const requested = typeof route.query.redirect === "string" ? route.query.redirect : fallback;
+    let destination = fallback;
+    try {
+      const target = new URL(requested, window.location.origin);
+      if (requested.startsWith("/") && target.origin === window.location.origin) {
+        destination = `${target.pathname}${target.search}${target.hash}`;
+      }
+    } catch {
+      destination = fallback;
+    }
+    window.location.assign(destination);
   } catch (err) {
     errorMessage.value = err.response?.data?.message || "登录失败，请稍后重试";
   } finally {
@@ -38,14 +47,26 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div>
-    <h2>登录</h2>
-    <form @submit.prevent="handleLogin">
-      <label>用户名<input v-model.trim="username" autocomplete="username" required maxlength="50" /></label>
-      <label>密码<input v-model="password" type="password" autocomplete="current-password" required maxlength="72" /></label>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="submitting">{{ submitting ? "登录中…" : "登录" }}</button>
-    </form>
-    <p>还没有账号？<router-link to="/register">立即注册</router-link></p>
-  </div>
+  <section class="login-page">
+    <router-link to="/" class="login-back">← 返回平台首页</router-link>
+    <div class="login-card">
+      <router-link to="/" class="login-brand" aria-label="椒点首页">
+        <img class="login-brand-logo" src="/images/logo.png" alt="椒点品牌标志" />
+        <span class="brand-copy">
+          <strong>椒点</strong>
+          <small>农业合作社服务平台</small>
+        </span>
+      </router-link>
+      <p class="login-eyebrow">WELCOME BACK</p>
+      <h2>登录合作社平台</h2>
+      <p class="login-intro">登录后即可办理农资预定、农具租借并查看申请进度。</p>
+      <form class="login-form" @submit.prevent="handleLogin">
+        <label>用户名<input v-model.trim="username" autocomplete="username" required maxlength="50" placeholder="请输入用户名" /></label>
+        <label>密码<input v-model="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="请输入密码" /></label>
+        <p v-if="errorMessage" class="login-error" role="alert">{{ errorMessage }}</p>
+        <button type="submit" :disabled="submitting">{{ submitting ? "登录中…" : "登录并进入系统" }}</button>
+      </form>
+      <p class="login-register">还没有账号？<router-link to="/register">立即注册</router-link></p>
+    </div>
+  </section>
 </template>

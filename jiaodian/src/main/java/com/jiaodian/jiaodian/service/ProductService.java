@@ -5,6 +5,7 @@ import java.util.List;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.ProductRequest;
@@ -27,6 +28,13 @@ public class ProductService {
     private PriceRecordMapper priceRecordMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private ImageStorageService imageStorageService;
+
+    public String uploadImage(Long userId, MultipartFile image) {
+        requireAdmin(userId);
+        return imageStorageService.storeCatalogImage(image);
+    }
 
     /**
      * 查询农资目录；供所有已登录用户浏览，不在读取路径执行管理员检查。
@@ -86,17 +94,16 @@ public class ProductService {
      */
     public Product update(Long userId, Long id, ProductRequest req) {
         requireAdmin(userId);
-        Product product = getById(id);
-
-        product.setName(req.getName());
-        product.setCategory(req.getCategory());
-        product.setUnit(req.getUnit());
-        product.setPrice(req.getPrice());
-        product.setStock(req.getStock());
-        product.setDescription(req.getDescription());
-        product.setImage(req.getImage());
-        productMapper.updateById(product);
-        return product;
+        getById(id);
+        productMapper.updateDetails(
+                id,
+                req.getName(),
+                req.getCategory(),
+                req.getUnit(),
+                req.getPrice(),
+                req.getDescription(),
+                req.getImage());
+        return getById(id);
     }
 
     /**

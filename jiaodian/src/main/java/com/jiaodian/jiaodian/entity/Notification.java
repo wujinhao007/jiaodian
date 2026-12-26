@@ -19,6 +19,8 @@ public class Notification {
     private String title;
     /** 通知正文。 */
     private String content;
+    /** 新闻分类：COMPANY 或 INDUSTRY。 */
+    private String category;
     /** 通知关联链接，可为空。 */
     private String link;
     /** 通知创建时间，对应 create_time 列。 */

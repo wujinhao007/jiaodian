@@ -5,16 +5,27 @@ import axios from 'axios'
 const name = ref('')
 const phone = ref('')
 const address = ref('')
+const isAdmin = ref(false)
+const isEditingProfile = ref(false)
+const isSavingProfile = ref(false)
+const savedProfile = ref({ name: '', phone: '', address: '' })
 
 onMounted(() => {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
   name.value = user.name || ''
   phone.value = user.phone || ''
   address.value = user.address || ''
+  savedProfile.value = {
+    name: name.value,
+    phone: phone.value,
+    address: address.value
+  }
+  isAdmin.value = user.role === 'ADMIN'
 })
 
 async function saveProfile() {
   const token = localStorage.getItem('token')
+  isSavingProfile.value = true
   try {
     const res = await axios.put('/api/users/me', {
       name: name.value,
@@ -24,32 +35,415 @@ async function saveProfile() {
       headers: { Authorization: 'Bearer ' + token }
     })
     localStorage.setItem('user', JSON.stringify(res.data.data))
+    savedProfile.value = {
+      name: name.value,
+      phone: phone.value,
+      address: address.value
+    }
+    isEditingProfile.value = false
     alert('保存成功')
   } catch (err) {
     const message = err.response?.data?.message || err.message || '保存失败'
     alert('保存失败：' + message)
+  } finally {
+    isSavingProfile.value = false
   }
+}
+
+function cancelProfileEdit() {
+  name.value = savedProfile.value.name
+  phone.value = savedProfile.value.phone
+  address.value = savedProfile.value.address
+  isEditingProfile.value = false
 }
 
 function logout() {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
-  location.href = '/login'
+  location.href = '/'
 }
 </script>
 
 <template>
-  <div>
-    <h2>个人中心</h2>
-    <h3>个人资料</h3>
-    <input v-model="name" placeholder="姓名" />
-    <input v-model="phone" type="tel" placeholder="电话" />
-    <input v-model="address" placeholder="地址" />
-    <button @click="saveProfile">保存</button>
+  <section class="profile-page">
+    <header class="profile-heading">
+      <p class="profile-eyebrow">账户管理</p>
+      <h1>个人中心</h1>
+      <p>管理个人资料，快速进入常用功能。</p>
+    </header>
 
-    <h3>个人功能</h3>
-    <router-link to="/mine">我的预定</router-link>
-    <router-link to="/my-rentals">我的租借</router-link>
-    <button @click="logout">退出登录</button>
-  </div>
+    <section class="profile-panel">
+      <div class="profile-panel-heading">
+        <h2>个人资料</h2>
+        <p>{{ isEditingProfile ? '编辑您的联系信息。' : '当前资料仅供查看，点击编辑资料后可修改。' }}</p>
+      </div>
+      <form class="profile-form" @submit.prevent="saveProfile">
+        <template v-if="isEditingProfile">
+          <label>
+            姓名
+            <input v-model="name" autocomplete="name" placeholder="请输入姓名" />
+          </label>
+          <label>
+            电话
+            <input v-model="phone" type="tel" autocomplete="tel" placeholder="请输入联系电话" />
+          </label>
+          <label>
+            地址
+            <input v-model="address" autocomplete="street-address" placeholder="请输入联系地址" />
+          </label>
+        </template>
+        <template v-else>
+          <div class="profile-value">
+            <span>姓名</span>
+            <strong>{{ name || '未填写' }}</strong>
+          </div>
+          <div class="profile-value">
+            <span>电话</span>
+            <strong>{{ phone || '未填写' }}</strong>
+          </div>
+          <div class="profile-value">
+            <span>地址</span>
+            <strong>{{ address || '未填写' }}</strong>
+          </div>
+        </template>
+        <div class="profile-form-actions">
+          <button
+            v-if="!isEditingProfile"
+            type="button"
+            class="profile-save"
+            @click="isEditingProfile = true"
+          >编辑资料</button>
+          <template v-else>
+            <button type="submit" class="profile-save" :disabled="isSavingProfile">
+              {{ isSavingProfile ? '保存中…' : '保存资料' }}
+            </button>
+            <button type="button" class="profile-cancel" :disabled="isSavingProfile" @click="cancelProfileEdit">
+              取消
+            </button>
+          </template>
+        </div>
+      </form>
+    </section>
+
+    <nav class="profile-menu" aria-label="个人中心菜单">
+      <router-link to="/mine" class="profile-menu-item">
+        <span class="menu-item-copy">
+          <strong>我的预订</strong>
+          <small>查看农资预订和审核进度</small>
+        </span>
+        <span class="menu-arrow" aria-hidden="true">›</span>
+      </router-link>
+      <router-link to="/my-rentals" class="profile-menu-item">
+        <span class="menu-item-copy">
+          <strong>我的租借</strong>
+          <small>查看农具租借记录和审核状态</small>
+        </span>
+        <span class="menu-arrow" aria-hidden="true">›</span>
+      </router-link>
+
+      <div v-if="isAdmin" class="profile-menu-group">
+        <p class="profile-menu-label">管理员功能</p>
+        <router-link to="/review" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>农资审核</strong>
+            <small>审核农资预订申请</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/rental-review" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>农具审核</strong>
+            <small>审核农具租借申请</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/news-management" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>新闻通知管理</strong>
+            <small>发布新通知，或管理已发布的新闻通知</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/product-management" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>农资与农具管理</strong>
+            <small>发布新产品，或管理已上架的农资和农具</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/produce-category-management" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>产品中心管理</strong>
+            <small>自由设置产品中心分类、介绍及图片</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/gallery-management" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>精美图集管理</strong>
+            <small>新增、编辑或删除首页图集照片</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/farmer-management" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>用户与业务管理</strong>
+            <small>查看农户资料及农资、农具业务</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+      </div>
+
+      <button type="button" class="profile-menu-item logout-item" @click="logout">
+        <span class="menu-item-copy">
+          <strong>退出登录</strong>
+          <small>安全退出当前账户</small>
+        </span>
+        <span class="menu-arrow" aria-hidden="true">›</span>
+      </button>
+    </nav>
+  </section>
 </template>
+
+<style scoped>
+.profile-page {
+  max-width: 820px;
+  margin: 0 auto;
+  color: #52675a;
+}
+
+.profile-heading {
+  margin-bottom: 24px;
+}
+
+.profile-eyebrow {
+  margin: 0 0 5px;
+  color: #47815a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.profile-heading h1 {
+  margin: 0 0 6px;
+  color: #203b2b;
+  font-size: clamp(26px, 4vw, 34px);
+}
+
+.profile-heading > p:last-child,
+.profile-panel-heading p {
+  margin: 0;
+  color: #738276;
+}
+
+.profile-menu {
+  overflow: hidden;
+  border: 1px solid #e3e9dd;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.profile-menu-item {
+  display: flex;
+  width: 100%;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 1px solid #edf0ea;
+  color: #52675a;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.profile-menu-item:last-child {
+  border-bottom: 0;
+}
+
+.profile-menu-item:hover,
+.profile-menu-item.active {
+  color: #245c39;
+  background: #f3f7f0;
+}
+
+.menu-item-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.menu-item-copy strong {
+  color: #294333;
+  font-size: 15px;
+}
+
+.menu-item-copy small {
+  color: #7a887c;
+  font-size: 12px;
+}
+
+.menu-arrow {
+  flex: 0 0 auto;
+  color: #829183;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.profile-menu-group {
+  padding-top: 6px;
+  border-bottom: 1px solid #edf0ea;
+}
+
+.profile-menu-label {
+  margin: 12px 18px 7px;
+  color: #47815a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.profile-menu-group .profile-menu-item {
+  padding-left: 26px;
+}
+
+.logout-item .menu-item-copy strong {
+  color: #9d4a41;
+}
+
+.profile-panel {
+  margin: 0 0 22px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid #e3e9dd;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.profile-panel-heading {
+  margin-bottom: 20px;
+}
+
+.profile-panel-heading h2 {
+  margin: 0 0 5px;
+  color: #203b2b;
+  font-size: 21px;
+}
+
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-form label {
+  display: grid;
+  gap: 6px;
+  color: #46584b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-value {
+  display: grid;
+  min-height: 54px;
+  align-content: center;
+  gap: 3px;
+  padding: 8px 0;
+}
+
+.profile-value span {
+  color: #788679;
+  font-size: 12px;
+}
+
+.profile-value strong {
+  overflow-wrap: anywhere;
+  color: #294333;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.profile-value:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.profile-form label:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.profile-form input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #dbe4d8;
+  border-radius: 9px;
+  color: #46584b;
+  background: #fff;
+  font: inherit;
+}
+
+.profile-form input:focus {
+  border-color: #6f9d79;
+  outline: 3px solid rgba(52, 120, 76, 0.12);
+}
+
+.profile-save {
+  justify-self: start;
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #34784c;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.profile-save:hover {
+  background: #245c39;
+}
+
+.profile-save:disabled,
+.profile-cancel:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.profile-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.profile-cancel {
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 1px solid #dbe4d8;
+  border-radius: 9px;
+  color: #52675a;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+@media (max-width: 600px) {
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-form label:nth-child(3) {
+    grid-column: auto;
+  }
+
+  .profile-form-actions {
+    grid-column: auto;
+  }
+}
+</style>

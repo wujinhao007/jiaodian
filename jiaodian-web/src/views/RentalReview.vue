@@ -55,7 +55,7 @@ onMounted(loadPending)
 <template>
   <div>
     <h2>待审核租借</h2>
-    <router-link to="/admin">← 返回管理后台</router-link>
+    <router-link to="/profile">← 返回个人中心</router-link>
     <p v-if="loading">正在加载待审核租借…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <p v-else-if="list.length === 0">当前没有待审核租借。</p>
