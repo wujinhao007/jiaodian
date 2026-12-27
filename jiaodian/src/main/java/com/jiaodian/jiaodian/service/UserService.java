@@ -8,7 +8,11 @@ import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.LoginRequest;
 import com.jiaodian.jiaodian.dto.ProfileRequest;
 import com.jiaodian.jiaodian.dto.RegisterRequest;
+import com.jiaodian.jiaodian.entity.Rental;
+import com.jiaodian.jiaodian.entity.Reservation;
 import com.jiaodian.jiaodian.entity.User;
+import com.jiaodian.jiaodian.mapper.RentalMapper;
+import com.jiaodian.jiaodian.mapper.ReservationMapper;
 import com.jiaodian.jiaodian.mapper.UserMapper;
 import com.jiaodian.jiaodian.util.JwtUtil;
 import com.jiaodian.jiaodian.vo.LoginResult;
@@ -24,6 +28,10 @@ public class UserService {
 
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private ReservationMapper reservationMapper;
+    @Autowired
+    private RentalMapper rentalMapper;
     @Autowired
     private JwtUtil jwtUtil;
 
@@ -57,15 +65,31 @@ public class UserService {
     }
 
     /**
-     * 管理员按主键删除用户记录。
+     * 管理员按主键删除用户记录；有预定或租借记录的用户拒绝删除，避免外键约束报错。
      *
      * @param userId 发起删除的登录用户 ID
      * @param id 要删除的用户主键
      * @return 数据库实际删除的行数
-     * @throws BusinessException 操作者不是管理员时抛出 403
+     * @throws BusinessException 操作者不是管理员、用户不存在或仍有业务记录时抛出
      */
     public int delete(Long userId, Long id) {
         requireAdmin(userId);
+        if (userMapper.selectById(id) == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+
+        QueryWrapper<Reservation> reservationQuery = new QueryWrapper<>();
+        reservationQuery.eq("user_id", id);
+        if (reservationMapper.selectCount(reservationQuery) > 0) {
+            throw new BusinessException(409, "该用户已有农资预定记录，无法删除");
+        }
+
+        QueryWrapper<Rental> rentalQuery = new QueryWrapper<>();
+        rentalQuery.eq("user_id", id);
+        if (rentalMapper.selectCount(rentalQuery) > 0) {
+            throw new BusinessException(409, "该用户已有农具租借记录，无法删除");
+        }
+
         return userMapper.deleteById(id);
     }
 

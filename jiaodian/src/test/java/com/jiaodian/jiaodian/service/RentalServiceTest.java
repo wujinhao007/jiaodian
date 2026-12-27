@@ -8,11 +8,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -63,6 +65,24 @@ class RentalServiceTest {
 
         assertEquals(409, error.getCode());
         verify(rentalMapper, never()).insert(any(Rental.class));
+    }
+
+    @Test
+    void successfulRentalStoresUnitPriceSnapshot() {
+        Tool tool = new Tool();
+        tool.setId(9L);
+        tool.setStock(3);
+        tool.setPrice(new BigDecimal("30.00"));
+        when(toolMapper.selectByIdForUpdate(9L)).thenReturn(tool);
+        when(rentalMapper.sumReservedQuantity(9L, new Date(1_000L), new Date(3_000L)))
+                .thenReturn(0L);
+
+        Rental created = rentalService.create(3L, request(new Date(1_000L), new Date(3_000L), 1));
+
+        assertEquals(new BigDecimal("30.00"), created.getUnitPrice());
+        ArgumentCaptor<Rental> saved = ArgumentCaptor.forClass(Rental.class);
+        verify(rentalMapper).insert(saved.capture());
+        assertEquals(new BigDecimal("30.00"), saved.getValue().getUnitPrice());
     }
 
     @Test

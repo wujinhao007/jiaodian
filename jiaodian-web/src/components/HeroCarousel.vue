@@ -128,22 +128,23 @@ onUnmounted(stopAutoplay)
 <style scoped>
 .content-carousel {
   width: 100%;
-  min-height: clamp(300px, 32vw, 440px);
-  margin: 0 0 28px;
-  padding: 42px clamp(68px, 8vw, 110px);
-  border-radius: 18px;
+  min-height: clamp(360px, 38vw, 520px);
+  margin: 0;
+  padding: 48px max(24px, calc((100% - 1240px) / 2));
+  border-radius: 0;
 }
 
 .content-carousel .home-hero-copy {
-  width: min(680px, 78%);
+  width: min(650px, 70%);
   margin-left: 0;
+  padding: 24px 0;
 }
 
 .content-carousel h2 {
   max-width: 660px;
   margin: 0;
   color: #fff;
-  font-size: clamp(34px, 4.8vw, 58px);
+  font-size: clamp(38px, 4.8vw, 64px);
   font-weight: 760;
   letter-spacing: -0.055em;
   line-height: 1.3;
@@ -152,17 +153,18 @@ onUnmounted(stopAutoplay)
 
 @media (max-width: 760px) {
   .content-carousel {
-    min-height: 330px;
-    padding: 40px 50px 68px;
-    border-radius: 14px;
+    min-height: 420px;
+    align-items: flex-start;
+    padding: 58px 54px 76px;
   }
 
   .content-carousel .home-hero-copy {
     width: 100%;
+    padding: 0;
   }
 
   .content-carousel h2 {
-    font-size: clamp(30px, 7vw, 42px);
+    font-size: clamp(32px, 8vw, 48px);
   }
 }
 </style>

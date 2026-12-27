@@ -24,14 +24,16 @@
 - 角色权限：管理员（ADMIN）、农户（FARMER）；审核、上架、发布合作社通知和行业新闻仅管理员可用
 - 农资预定：农户提交预定并暂占库存 → 管理员审核（拒绝需填写原因，库存随后释放）→ 农户查看结果；库存由系统根据预定流转，管理员编辑农资资料时不能直接改库存
 - 农具租借：农户提交租借（含借出/归还时间）→ 管理员审核
-- 管理员农户管理：在个人中心查看农户姓名、电话、地址及其农资预定/农具租借明细，并查看已审核业务汇总（含审核结果、数量和时间）
+- 资料完善提醒：农户未填写姓名、电话、地址时，提交农资预定或农具租借会先跳转到个人中心完善资料，保存后自动返回原页面继续办理
+- 管理员农户管理：在个人中心查看农户姓名、电话、地址及其农资预定/农具租借明细，并查看已审核业务汇总（含审核结果、数量和时间），可用勾选标记业务已完成或未完成，并按状态筛选汇总，支持将当前汇总一键导出为本地 Excel 表格（.xlsx）
 - 新闻通知：管理员选择“合作社通知”或“行业新闻”发布，可在正文中插入图片和链接，用户按分类浏览
 - 新闻图片支持上传 PNG/JPG/GIF/WebP，单张不超过 5 MB；文件默认保存在后端运行目录的 `uploads/news`，可通过 `JIAODIAN_UPLOAD_DIR` 设置存储目录
 - 产品图片：管理员可为农资和农具粘贴图片链接或上传本地图片；仅支持 PNG/JPG/GIF/WebP，单张不超过 5 MB，文件默认保存在 `uploads/catalog`
 - 产品中心管理：管理员可自由新增、编辑和删除农产品分类；顶部产品中心导航根据分类自动生成，分类图片支持粘贴链接或本地上传
-- 关于我们：首页导航提供合作社简介、联系我们和精美图集入口
-- 精美图集管理：管理员可新增、编辑、删除图集照片，图片支持链接或本地上传；首页图集自动同步管理结果
-- 前端五大入口：通知中心、农资中心、农具中心、个人中心、管理后台（仅管理员可见）
+- 关于我们：独立的关于我们页面（`/about`），与首页共用满宽版式并带轮播横幅，包含合作社简介、精美图集与联系我们
+- 产品中心：品类目录（可自定义分类名称、介绍、图片），分类详情页展示该品类的品种明细（品种名称、实拍图片与介绍），点击品种卡片可进入品种详情页；品种由管理员在产品中心管理中维护
+- 精美图集管理：管理员可新增、编辑、删除图集照片，图片支持链接或本地上传；首页与关于我们页面图集自动同步管理结果
+- 前端五大访客入口：网站首页、新闻通知、产品中心、业务办理、关于我们，均为满宽轮播 + 首页同款版式；个人中心与管理后台按角色显示
 
 ## 快速启动
 
@@ -48,7 +50,9 @@ mysql -u root -p < sql/init.sql
 已有数据库升级时，按顺序执行 `sql/migrations/001_add_product_stock.sql`、
 `sql/migrations/002_add_review_metadata.sql`、`sql/migrations/003_add_news_category.sql`、
 `sql/migrations/004_widen_product_prices.sql`、`sql/migrations/005_add_produce_categories.sql`、
-`sql/migrations/006_remove_default_produce_categories.sql` 与 `sql/migrations/007_add_gallery_photos.sql`。
+`sql/migrations/006_remove_default_produce_categories.sql`、`sql/migrations/007_add_gallery_photos.sql`、
+`sql/migrations/008_add_transaction_completion.sql`、`sql/migrations/009_add_produce_varieties.sql`、
+`sql/migrations/010_add_ledger_and_memos.sql` 与 `sql/migrations/011_add_order_price_snapshot.sql`。
 库存迁移后请先核对并设置真实库存，再接受新的预定。新闻分类迁移会将旧通知归为“合作社通知”。
 价格迁移会将农资和农具的价格列调整为 `DECIMAL(10,2)`，上限为 `99,999,999.99`。
 产品中心迁移会创建分类表并移除未自定义的旧示例分类；管理员可在个人中心自行添加分类，顶部导航会自动同步。
@@ -101,5 +105,9 @@ npm run dev
 | POST | /notifications | 发布合作社通知或行业新闻（请求包含 category） | 管理员 |
 | PUT | /notifications/{id} | 修改新闻 | 管理员 |
 | DELETE | /notifications/{id} | 删除新闻 | 管理员 |
+| GET | /admin/farmers | 农户名册 | 管理员 |
+| GET | /admin/farmers/{id}/transactions | 某位农户的农资/农具业务明细 | 管理员 |
+| GET | /admin/transactions | 已审核农资预定与农具租借汇总 | 管理员 |
+| PUT | /admin/transactions/{recordType}/{id}/completion | 标记农资（products）或农具（tools）记录为已完成/未完成 | 管理员 |
 
 > 除注册/登录及农资、农具、通知的 GET 只读目录外，其他接口需携带请求头 `Authorization: Bearer <token>`。农资预定提交时暂占库存，审核拒绝时释放。

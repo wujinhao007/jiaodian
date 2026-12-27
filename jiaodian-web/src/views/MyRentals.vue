@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
+import { formatDateTime } from '../utils/datetime'
 
 const list = ref([])
 const loading = ref(true)
@@ -45,7 +46,7 @@ onMounted(loadMine)
     <ul>
       <li v-for="r in list" :key="r.id">
         租借单 #{{ r.id }}：{{ r.toolName }} × {{ r.quantity }}
-        借用时间：{{ r.startTime }}，归还时间：{{ r.endTime }}
+        借用时间：{{ formatDateTime(r.startTime) }}，归还时间：{{ formatDateTime(r.endTime) }}
         状态：{{ statusLabel(r.status) }}
         <span v-if="r.reviewComment">审核意见：{{ r.reviewComment }}</span>
       </li>

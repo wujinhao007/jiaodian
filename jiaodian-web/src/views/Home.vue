@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import axios from 'axios'
 import homeBanners from '../config/homeBanners'
+import SiteFooter from '../components/SiteFooter.vue'
 import { parseRichContent, safeResourceUrl } from '../utils/richContent'
 
 const activeSlideIndex = ref(0)
@@ -280,7 +281,7 @@ onUnmounted(stopAutoplay)
         <p class="home-section-kicker">ABOUT JIAODIAN</p>
         <h2>让信息走近农户<br />让服务连接田间</h2>
         <p>椒点平台围绕合作社日常服务建设，支持农资目录查询、农具租借申请与合作社通知、行业新闻浏览。登录后，农户可以提交申请、查看办理状态；管理员可以在线审核并维护服务信息。</p>
-        <router-link class="home-about-link" to="/news">了解合作社服务 <span>→</span></router-link>
+        <router-link class="home-about-link" to="/about">了解合作社服务 <span>→</span></router-link>
       </div>
     </section>
 
@@ -348,15 +349,6 @@ onUnmounted(stopAutoplay)
       </div>
     </section>
 
-    <footer class="home-footer">
-      <router-link to="/" class="home-footer-brand"><span>椒</span><b>椒点</b></router-link>
-      <p>扎根田间 · 服务每一份耕耘</p>
-      <nav aria-label="页脚导航">
-        <router-link to="/products">农资中心</router-link>
-        <router-link to="/tools">农具租借</router-link>
-        <router-link to="/news">新闻通知</router-link>
-      </nav>
-      <small>具体库存与办理安排以合作社审核结果为准</small>
-    </footer>
+    <SiteFooter />
   </div>
 </template>

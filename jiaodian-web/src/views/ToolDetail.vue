@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import { safeResourceUrl } from '../utils/richContent'
+import { isProfileComplete, profileEditPath } from '../utils/profile'
 
 const route = useRoute()
 const router = useRouter()
@@ -52,6 +53,11 @@ async function rentTool() {
   if (!tool.value) return
   if (!localStorage.getItem('token')) {
     window.location.assign('/login?redirect=' + encodeURIComponent(route.fullPath))
+    return
+  }
+  if (!isProfileComplete()) {
+    alert('请先完善个人资料（姓名、电话、地址）后再提交租借')
+    await router.push(profileEditPath(route.fullPath))
     return
   }
   if (!Number.isInteger(quantity.value) || quantity.value < 1 || quantity.value > tool.value.stock) {

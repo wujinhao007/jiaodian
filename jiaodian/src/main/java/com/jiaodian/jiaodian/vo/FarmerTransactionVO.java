@@ -21,6 +21,7 @@ public class FarmerTransactionVO {
     private Date reviewTime;
     private Date transactionTime;
     private String reviewComment;
+    private Boolean completed;
     private Date startTime;
     private Date endTime;
 }

@@ -8,10 +8,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -48,6 +50,22 @@ class ReservationServiceTest {
 
         assertEquals(409, error.getCode());
         verify(reservationMapper, never()).insert(any(Reservation.class));
+    }
+
+    @Test
+    void successfulReservationStoresUnitPriceSnapshot() {
+        Product product = new Product();
+        product.setId(8L);
+        product.setPrice(new BigDecimal("15.00"));
+        when(productMapper.selectById(8L)).thenReturn(product);
+        when(productMapper.reserveStock(8L, 3)).thenReturn(1);
+
+        Reservation created = reservationService.create(3L, request(8L, 3));
+
+        assertEquals(new BigDecimal("15.00"), created.getUnitPrice());
+        ArgumentCaptor<Reservation> saved = ArgumentCaptor.forClass(Reservation.class);
+        verify(reservationMapper).insert(saved.capture());
+        assertEquals(new BigDecimal("15.00"), saved.getValue().getUnitPrice());
     }
 
     @Test

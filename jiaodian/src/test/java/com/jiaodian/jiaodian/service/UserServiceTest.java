@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,12 +22,18 @@ import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.ProfileRequest;
 import com.jiaodian.jiaodian.dto.RegisterRequest;
 import com.jiaodian.jiaodian.entity.User;
+import com.jiaodian.jiaodian.mapper.RentalMapper;
+import com.jiaodian.jiaodian.mapper.ReservationMapper;
 import com.jiaodian.jiaodian.mapper.UserMapper;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
     @Mock
     private UserMapper userMapper;
+    @Mock
+    private ReservationMapper reservationMapper;
+    @Mock
+    private RentalMapper rentalMapper;
 
     @InjectMocks
     private UserService userService;
@@ -45,6 +52,43 @@ class UserServiceTest {
                 BusinessException.class, () -> userService.delete(1L, 2L)).getCode());
         assertEquals(403, assertThrows(
                 BusinessException.class, () -> userService.update(1L, 2L, new ProfileRequest())).getCode());
+    }
+
+    @Test
+    void adminCannotDeleteUserWithBusinessRecords() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        User farmer = new User();
+        farmer.setId(2L);
+        farmer.setRole("FARMER");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        when(userMapper.selectById(2L)).thenReturn(farmer);
+        when(reservationMapper.selectCount(any(QueryWrapper.class))).thenReturn(1L);
+
+        BusinessException error = assertThrows(
+                BusinessException.class, () -> userService.delete(1L, 2L));
+
+        assertEquals(409, error.getCode());
+        verify(userMapper, never()).deleteById(2L);
+    }
+
+    @Test
+    void adminDeletesUserWithoutBusinessRecords() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        User farmer = new User();
+        farmer.setId(2L);
+        farmer.setRole("FARMER");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        when(userMapper.selectById(2L)).thenReturn(farmer);
+        when(reservationMapper.selectCount(any(QueryWrapper.class))).thenReturn(0L);
+        when(rentalMapper.selectCount(any(QueryWrapper.class))).thenReturn(0L);
+        when(userMapper.deleteById(2L)).thenReturn(1);
+
+        assertEquals(1, userService.delete(1L, 2L));
+        verify(userMapper).deleteById(2L);
     }
 
     @Test

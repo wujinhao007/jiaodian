@@ -1,5 +1,6 @@
 package com.jiaodian.jiaodian.entity;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -21,6 +22,8 @@ public class Rental {
     private Long toolId;
     /** 租借数量。 */
     private Integer quantity;
+    /** 下单时的农具租金单价快照，记账本按此金额统计历史账单。 */
+    private BigDecimal unitPrice;
     /** 租借开始时间。 */
     private Date startTime;
     /** 计划归还时间。 */
@@ -32,4 +35,6 @@ public class Rental {
     private Long reviewerId;
     private String reviewComment;
     private Date reviewTime;
+    /** 管理员是否已将这笔租借标记为已完成。 */
+    private Boolean completed;
 }

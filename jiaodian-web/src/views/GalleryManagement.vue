@@ -292,7 +292,7 @@ onMounted(loadPhotos)
               <p>{{ photo.description || '暂无图片说明' }}</p>
               <div class="gallery-card-actions">
                 <button type="button" :disabled="isUploadingImage" @click="startEdit(photo)">编辑</button>
-                <button type="button" class="gallery-delete-button" :disabled="isUploadingImage" @click="deletePhoto(photo)">删除</button>
+                <button type="button" class="button-danger" :disabled="isUploadingImage" @click="deletePhoto(photo)">删除</button>
               </div>
             </div>
           </template>
@@ -390,18 +390,6 @@ onMounted(loadPhotos)
 
 .gallery-secondary-button,
 .gallery-form-actions button,
-.gallery-card-actions button {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid #dbe4d8;
-  border-radius: 9px;
-  color: #52675a;
-  background: #fff;
-  cursor: pointer;
-  font: inherit;
-}
-
-.gallery-secondary-button,
 .gallery-image-actions button {
   flex: 0 0 auto;
 }
@@ -422,8 +410,7 @@ onMounted(loadPhotos)
   justify-content: flex-end;
 }
 
-.gallery-form-actions button,
-.gallery-card-actions button:first-child {
+.gallery-form-actions button {
   border-color: #34784c;
   color: #fff;
   background: #34784c;
@@ -491,18 +478,6 @@ onMounted(loadPhotos)
   font-size: 13px;
   line-height: 1.7;
   white-space: pre-wrap;
-}
-
-.gallery-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.gallery-card-actions .gallery-delete-button {
-  border-color: #ecd7d4;
-  color: #a94037;
 }
 
 .gallery-photo-edit-form {

@@ -1,5 +1,6 @@
 package com.jiaodian.jiaodian.service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.ReservationRequest;
 import com.jiaodian.jiaodian.dto.ReviewRequest;
+import com.jiaodian.jiaodian.entity.Product;
 import com.jiaodian.jiaodian.entity.Reservation;
 import com.jiaodian.jiaodian.entity.User;
 import com.jiaodian.jiaodian.mapper.ProductMapper;
@@ -41,11 +43,13 @@ public class ReservationService {
             throw new BusinessException(400, "农资和预定数量必须有效");
         }
 
+        Product product = productMapper.selectById(req.getProductId());
+        if (product == null) {
+            throw new BusinessException(404, "农资不存在");
+        }
+
         int reserved = productMapper.reserveStock(req.getProductId(), req.getQuantity());
         if (reserved == 0) {
-            if (productMapper.selectById(req.getProductId()) == null) {
-                throw new BusinessException(404, "农资不存在");
-            }
             throw new BusinessException(409, "农资库存不足");
         }
 
@@ -53,6 +57,8 @@ public class ReservationService {
         reservation.setUserId(userId);
         reservation.setProductId(req.getProductId());
         reservation.setQuantity(req.getQuantity());
+        // 保存下单时的单价，后续管理员调价不会改变这笔历史账单金额。
+        reservation.setUnitPrice(product.getPrice() == null ? BigDecimal.ZERO : product.getPrice());
         reservation.setCreateTime(new Date());
         reservation.setStatus("PENDING");
         reservationMapper.insert(reservation);

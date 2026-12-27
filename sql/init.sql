@@ -40,7 +40,18 @@ CREATE TABLE IF NOT EXISTS produce_categories (
     description VARCHAR(2000) NOT NULL DEFAULT ''
 );
 
--- 2.2 合作社精美图集
+-- 2.2 产品中心品种明细
+CREATE TABLE IF NOT EXISTS produce_varieties (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    category_id BIGINT NOT NULL,
+    name        VARCHAR(50) NOT NULL,
+    image       VARCHAR(255),
+    description VARCHAR(1000) NOT NULL DEFAULT '',
+    CONSTRAINT fk_produce_variety_category FOREIGN KEY (category_id)
+        REFERENCES produce_categories(id) ON DELETE CASCADE
+);
+
+-- 2.3 合作社精美图集
 CREATE TABLE IF NOT EXISTS gallery_photos (
     id          BIGINT PRIMARY KEY AUTO_INCREMENT,
     title       VARCHAR(100) NOT NULL,
@@ -54,11 +65,13 @@ CREATE TABLE IF NOT EXISTS reservations (
     user_id     INT NOT NULL,
     product_id  INT NOT NULL,
     quantity    INT NOT NULL,
+    unit_price  DECIMAL(10,2) NOT NULL DEFAULT 0,        -- 下单时的单价快照
     create_time DATETIME NOT NULL,
     status      VARCHAR(20) NOT NULL DEFAULT 'PENDING',  -- PENDING/APPROVED/REJECTED
     reviewer_id INT DEFAULT NULL,
     review_comment VARCHAR(500) DEFAULT NULL,
     review_time DATETIME DEFAULT NULL,
+    completed   TINYINT(1) NOT NULL DEFAULT 0,          -- 管理员是否标记为已完成
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
@@ -80,6 +93,7 @@ CREATE TABLE IF NOT EXISTS rentals (
     user_id     INT NOT NULL,
     tool_id     INT NOT NULL,
     quantity    INT NOT NULL,
+    unit_price  DECIMAL(10,2) NOT NULL DEFAULT 0,             -- 下单时的租金单价快照
     start_time  DATETIME NOT NULL,             -- 借出时间
     end_time    DATETIME NOT NULL,             -- 归还时间
     create_time DATETIME NOT NULL,
@@ -87,6 +101,7 @@ CREATE TABLE IF NOT EXISTS rentals (
     reviewer_id INT DEFAULT NULL,
     review_comment VARCHAR(500) DEFAULT NULL,
     review_time DATETIME DEFAULT NULL,
+    completed   TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (tool_id) REFERENCES tools(id)
 );
@@ -119,6 +134,30 @@ CREATE TABLE IF NOT EXISTS price_records (
     price       DECIMAL(10,2) NOT NULL,
     create_time DATETIME NOT NULL,
     FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- 9. 收购收入记录表（记账本的收入来源）
+CREATE TABLE IF NOT EXISTS purchase_records (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id       INT NOT NULL,
+    crop_name     VARCHAR(50) NOT NULL,                 -- 农作物名称，例如小米辣
+    quantity      DECIMAL(10,2) NOT NULL,               -- 收购数量
+    unit          VARCHAR(10) NOT NULL DEFAULT '千克',   -- 计量单位
+    amount        DECIMAL(10,2) NOT NULL,               -- 收购所得金额（元）
+    purchase_time DATETIME NOT NULL,                    -- 收购时间
+    remark        VARCHAR(255) DEFAULT NULL,            -- 备注
+    create_time   DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 10. 备忘录表（个人中心的常用工具）
+CREATE TABLE IF NOT EXISTS memos (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id     INT NOT NULL,
+    content     VARCHAR(1000) NOT NULL,                 -- 备忘内容
+    create_time DATETIME NOT NULL,
+    update_time DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- ============ 测试数据 ============

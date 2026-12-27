@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import axios from 'axios'
 import HeroCarousel from '../components/HeroCarousel.vue'
+import SiteFooter from '../components/SiteFooter.vue'
 import { safeResourceUrl } from '../utils/richContent'
 
 const products = ref([])
@@ -10,12 +11,15 @@ const productsLoading = ref(true)
 const toolsLoading = ref(true)
 const productsError = ref('')
 const toolsError = ref('')
+
 const featuredProducts = computed(() => products.value.slice(0, 3))
 const featuredTools = computed(() => tools.value.slice(0, 3))
+
 const carouselSlides = computed(() => {
   const productSlides = featuredProducts.value.slice(0, 2).map((product) => ({
     id: `product-${product.id}`,
     image: safeResourceUrl(product.image) || '/images/home-banner-1.png',
+    imagePosition: 'center 20%',
     alt: product.name,
     title: product.name,
     description: `农资预定 · ${product.category || '合作社农资'} · ${product.price} 元/${product.unit} · 库存 ${product.stock} ${product.unit}`,
@@ -25,6 +29,7 @@ const carouselSlides = computed(() => {
   const toolSlides = featuredTools.value.slice(0, 2).map((tool) => ({
     id: `tool-${tool.id}`,
     image: safeResourceUrl(tool.image) || '/images/home-banner-3.png',
+    imagePosition: 'center 20%',
     alt: tool.name,
     title: tool.name,
     description: `农具租借 · ${tool.price} 元/${tool.unit} · 可租库存 ${tool.stock} ${tool.unit}`,
@@ -95,49 +100,61 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="business-center">
-    <header class="business-heading">
-      <p class="business-eyebrow">椒点 · 农业合作社服务</p>
-      <h1>业务办理</h1>
-      <p>选择农资预定或农具租借，也可以先浏览下方的服务内容和在售商品。</p>
-    </header>
-
+  <div class="business-page">
     <HeroCarousel
       :slides="carouselSlides"
       label="业务办理推荐"
-      eyebrow="椒点 · 合作社服务"
+      eyebrow="椒点 · 业务办理"
     />
 
-    <nav class="business-category-list" aria-label="业务办理分类">
-      <router-link to="/products" class="business-category-card">
-        <span class="business-category-icon" aria-hidden="true">资</span>
-        <span class="business-category-copy">
-          <strong>农资预定</strong>
-          <small>浏览农资、查看库存和价格，选择商品后提交预定。</small>
-        </span>
-        <span class="business-category-arrow" aria-hidden="true">›</span>
-      </router-link>
-      <router-link to="/tools" class="business-category-card">
-        <span class="business-category-icon tool-icon" aria-hidden="true">具</span>
-        <span class="business-category-copy">
-          <strong>农具租借</strong>
-          <small>查看农具图片、租金和库存，再选择租借日期与时间。</small>
-        </span>
-        <span class="business-category-arrow" aria-hidden="true">›</span>
-      </router-link>
-    </nav>
+    <div class="home-service-strip" aria-label="业务办理导航">
+      <router-link to="/products"><b>01</b> 农资预定</router-link>
+      <i></i>
+      <router-link to="/tools"><b>02</b> 农具租借</router-link>
+      <i></i>
+      <span><b>03</b> 审核通过后办理领取</span>
+    </div>
 
-    <section class="business-feature-section">
-      <header class="business-section-heading">
-        <div>
-          <p class="business-eyebrow">SUPPLIES</p>
-          <h2>农资预定 · 农资展示</h2>
-        </div>
-        <router-link to="/products">查看全部农资 →</router-link>
+    <section class="home-section business-choose-section">
+      <header class="home-section-heading">
+        <p class="home-section-kicker">COOPERATIVE SERVICES</p>
+        <h2>选择要办理的业务</h2>
+        <p>先选择业务类型，再查看下方对应的农资与农具内容。</p>
       </header>
-      <p v-if="productsLoading" class="business-state">正在加载农资信息…</p>
-      <p v-else-if="productsError" class="business-state business-error" role="alert">{{ productsError }}</p>
-      <p v-else-if="featuredProducts.length === 0" class="business-state">暂无农资上架。</p>
+
+      <nav class="business-category-list" aria-label="业务办理分类">
+        <router-link to="/products" class="business-category-card">
+          <span class="business-category-icon" aria-hidden="true">资</span>
+          <span class="business-category-copy">
+            <strong>农资预定</strong>
+            <small>浏览农资、查看库存和价格，选择商品后提交预定。</small>
+          </span>
+          <span class="business-category-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/tools" class="business-category-card">
+          <span class="business-category-icon tool-icon" aria-hidden="true">具</span>
+          <span class="business-category-copy">
+            <strong>农具租借</strong>
+            <small>查看农具图片、租金和库存，再选择租借日期与时间。</small>
+          </span>
+          <span class="business-category-arrow" aria-hidden="true">›</span>
+        </router-link>
+      </nav>
+    </section>
+
+    <section id="business-products" class="home-section home-products-section">
+      <header class="home-section-heading home-section-heading-row">
+        <div>
+          <p class="home-section-kicker">SUPPLIES</p>
+          <h2>农资预定 · 精选农资</h2>
+          <p>合作社当前可预定的农资，点击即可查看详情并提交申请。</p>
+        </div>
+        <router-link class="home-text-link" to="/products">查看全部农资 <span>→</span></router-link>
+      </header>
+
+      <p v-if="productsLoading" class="home-feedback">正在加载农资信息…</p>
+      <p v-else-if="productsError" class="home-feedback home-feedback-error" role="alert">{{ productsError }}</p>
+      <p v-else-if="featuredProducts.length === 0" class="home-feedback">暂无农资上架，欢迎稍后再来查看。</p>
       <div v-else class="business-item-grid">
         <router-link
           v-for="product in featuredProducts"
@@ -158,17 +175,19 @@ onMounted(() => {
       </div>
     </section>
 
-    <section class="business-feature-section">
-      <header class="business-section-heading">
+    <section id="business-tools" class="home-section">
+      <header class="home-section-heading home-section-heading-row">
         <div>
-          <p class="business-eyebrow">TOOLS</p>
-          <h2>农具租借 · 农具展示</h2>
+          <p class="home-section-kicker">TOOLS</p>
+          <h2>农具租借 · 精选农具</h2>
+          <p>选择租借日期与时间后提交申请，审核通过即可使用。</p>
         </div>
-        <router-link to="/tools">查看全部农具 →</router-link>
+        <router-link class="home-text-link" to="/tools">查看全部农具 <span>→</span></router-link>
       </header>
-      <p v-if="toolsLoading" class="business-state">正在加载农具信息…</p>
-      <p v-else-if="toolsError" class="business-state business-error" role="alert">{{ toolsError }}</p>
-      <p v-else-if="featuredTools.length === 0" class="business-state">暂无农具上架。</p>
+
+      <p v-if="toolsLoading" class="home-feedback">正在加载农具信息…</p>
+      <p v-else-if="toolsError" class="home-feedback home-feedback-error" role="alert">{{ toolsError }}</p>
+      <p v-else-if="featuredTools.length === 0" class="home-feedback">暂无农具上架，欢迎稍后再来查看。</p>
       <div v-else class="business-item-grid">
         <router-link
           v-for="tool in featuredTools"
@@ -188,152 +207,111 @@ onMounted(() => {
         </router-link>
       </div>
     </section>
-  </section>
+
+    <SiteFooter />
+  </div>
 </template>
 
 <style scoped>
-.business-center {
-  width: min(100%, 1080px);
-  margin: 0 auto;
-}
-
-.business-heading {
-  margin: 8px 0 26px;
-}
-
-.business-eyebrow {
-  margin: 0 0 7px;
-  color: #34784c;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-}
-
-.business-heading h1,
-.business-section-heading h2 {
-  margin: 0;
-  color: #1c3929;
-}
-
-.business-heading h1 {
-  font-size: clamp(28px, 4vw, 40px);
-}
-
-.business-heading > p:last-child {
-  margin: 10px 0 0;
-  color: #66776c;
-  line-height: 1.8;
+.business-choose-section {
+  padding-top: 76px;
+  padding-bottom: 60px;
 }
 
 .business-category-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 18px;
 }
 
 .business-category-card {
   display: flex;
-  min-height: 112px;
+  min-height: 124px;
   align-items: center;
-  gap: 16px;
-  padding: 18px;
-  border: 1px solid #e3e9dd;
-  border-radius: 16px;
-  color: #1c3929;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid #e6ebdf;
+  border-radius: 12px;
+  color: #263e2e;
   background: #fff;
-  box-shadow: 0 10px 30px rgba(31, 57, 39, 0.06);
+  box-shadow: 0 12px 30px rgba(31, 57, 39, 0.06);
   text-decoration: none;
-  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
-.business-category-card:hover,
-.business-item-card:hover {
-  transform: translateY(-2px);
-  border-color: #b8d0b8;
-  box-shadow: 0 15px 32px rgba(31, 57, 39, 0.1);
+.business-category-card:hover {
+  transform: translateY(-3px);
+  border-color: #b6cc9b;
+  box-shadow: 0 18px 38px rgba(41, 73, 48, 0.1);
 }
 
 .business-category-icon {
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 14px;
-  color: #2f7047;
-  background: #edf4e8;
-  font-size: 20px;
+  border-radius: 50%;
+  color: #467746;
+  background: #edf3df;
+  font-size: 22px;
   font-weight: 800;
 }
 
 .business-category-icon.tool-icon {
-  color: #8b6928;
-  background: #f8f1df;
+  color: #99713e;
+  background: #f5efdf;
 }
 
 .business-category-copy {
   display: grid;
   flex: 1;
-  gap: 4px;
+  gap: 5px;
 }
 
 .business-category-copy strong {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .business-category-copy small {
-  color: #738276;
+  color: #778478;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .business-category-arrow {
-  color: #47815a;
-  font-size: 28px;
-}
-
-.business-feature-section {
-  margin-top: 36px;
-}
-
-.business-section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.business-section-heading h2 {
-  font-size: clamp(19px, 3vw, 24px);
-}
-
-.business-section-heading a {
   flex: 0 0 auto;
-  color: #34784c;
-  font-size: 13px;
+  color: #829183;
+  font-size: 30px;
+  line-height: 1;
 }
 
 .business-item-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .business-item-card {
   overflow: hidden;
-  border: 1px solid #e3e9dd;
-  border-radius: 14px;
+  border: 1px solid #e6ebdf;
+  border-radius: 10px;
   color: inherit;
   background: #fff;
-  box-shadow: 0 8px 24px rgba(31, 57, 39, 0.05);
+  box-shadow: 0 10px 26px rgba(31, 57, 39, 0.05);
   text-decoration: none;
-  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.business-item-card:hover {
+  transform: translateY(-3px);
+  border-color: #b6cc9b;
+  box-shadow: 0 16px 34px rgba(41, 73, 48, 0.1);
 }
 
 .business-item-image {
   display: grid;
-  height: 150px;
+  height: 190px;
   place-items: center;
   overflow: hidden;
   color: #789179;
@@ -349,48 +327,50 @@ onMounted(() => {
 }
 
 .business-item-copy {
-  padding: 14px 16px 16px;
+  padding: 18px 20px 20px;
 }
 
 .business-item-copy h3 {
-  margin: 0 0 6px;
-  color: #203b2b;
-  font-size: 16px;
+  margin: 0 0 8px;
+  color: #2a4030;
+  font-size: 17px;
 }
 
 .business-item-copy p {
-  margin: 0 0 5px;
-  color: #34784c;
+  margin: 0 0 6px;
+  color: #597e4d;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .business-item-copy small {
-  color: #738276;
+  color: #879186;
+  font-size: 12px;
 }
 
-.business-state {
-  padding: 18px;
-  color: #738276;
+@media (max-width: 900px) {
+  .business-item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.business-error {
-  color: #a94037;
-}
-
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .business-category-list {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
 
-  .business-section-heading {
-    align-items: flex-start;
+  .business-category-card {
+    padding: 18px;
   }
-}
 
-@media (max-width: 420px) {
-  .business-section-heading {
-    flex-direction: column;
-    gap: 8px;
+  .business-item-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .business-item-image {
+    height: 160px;
   }
 }
 </style>

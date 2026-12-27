@@ -10,8 +10,6 @@ const loadError = ref('')
 const editingProductId = ref(null)
 const editingToolId = ref(null)
 const isUploadingImage = ref(false)
-const productImageFileInput = ref(null)
-const toolImageFileInput = ref(null)
 
 const productForm = reactive({
   name: '',
@@ -77,17 +75,8 @@ function editTool(tool) {
   })
 }
 
-function openImagePicker(type) {
-  const input = type === 'product' ? productImageFileInput.value : toolImageFileInput.value
-  input?.click()
-}
-
-function setProductImageInput(element) {
-  productImageFileInput.value = element
-}
-
-function setToolImageInput(element) {
-  toolImageFileInput.value = element
+function openImagePicker(inputId) {
+  document.getElementById(inputId)?.click()
 }
 
 async function uploadImage(event, type) {
@@ -256,10 +245,10 @@ onMounted(loadInventory)
                     type="button"
                     class="button-secondary"
                     :disabled="isUploadingImage"
-                    @click="openImagePicker('product')"
+                    @click="openImagePicker(`product-image-file-${product.id}`)"
                   >本地上传</button>
                   <input
-                    :ref="setProductImageInput"
+                    :id="`product-image-file-${product.id}`"
                     class="inventory-image-file-input"
                     type="file"
                     accept="image/png,image/jpeg,image/gif,image/webp"
@@ -322,10 +311,10 @@ onMounted(loadInventory)
                     type="button"
                     class="button-secondary"
                     :disabled="isUploadingImage"
-                    @click="openImagePicker('tool')"
+                    @click="openImagePicker(`tool-image-file-${tool.id}`)"
                   >本地上传</button>
                   <input
-                    :ref="setToolImageInput"
+                    :id="`tool-image-file-${tool.id}`"
                     class="inventory-image-file-input"
                     type="file"
                     accept="image/png,image/jpeg,image/gif,image/webp"

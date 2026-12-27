@@ -7,6 +7,8 @@ const activeFarmerBusiness = ref('products')
 const farmerSearch = ref('')
 const productSearch = ref('')
 const toolSearch = ref('')
+const productStatusFilter = ref('all')
+const toolStatusFilter = ref('all')
 const farmers = ref([])
 const transactions = ref([])
 const selectedFarmer = ref(null)
@@ -27,10 +29,16 @@ const filteredFarmers = computed(() =>
   filterByName(farmers.value, farmerSearch.value, ['name', 'username'])
 )
 const filteredProductTransactions = computed(() =>
-  filterByName(productTransactions.value, productSearch.value, ['farmerName', 'itemName'])
+  filterByCompletion(
+    filterByName(productTransactions.value, productSearch.value, ['farmerName', 'itemName']),
+    productStatusFilter.value
+  )
 )
 const filteredToolTransactions = computed(() =>
-  filterByName(toolTransactions.value, toolSearch.value, ['farmerName', 'itemName'])
+  filterByCompletion(
+    filterByName(toolTransactions.value, toolSearch.value, ['farmerName', 'itemName']),
+    toolStatusFilter.value
+  )
 )
 const loading = ref(true)
 const detailLoading = ref(false)
@@ -43,6 +51,12 @@ function filterByName(records, query, fields) {
   return records.filter((record) =>
     fields.some((field) => String(record[field] || '').toLocaleLowerCase().includes(keyword))
   )
+}
+
+function filterByCompletion(records, status) {
+  if (status === 'completed') return records.filter((record) => Boolean(record.completed))
+  if (status === 'pending') return records.filter((record) => !record.completed)
+  return records
 }
 
 function authConfig() {
@@ -94,6 +108,82 @@ function statusLabel(status) {
   if (status === 'APPROVED') return '审核通过'
   if (status === 'REJECTED') return '审核未通过'
   return '待审核'
+}
+
+async function toggleCompletion(record, recordType, event) {
+  const nextCompleted = !record.completed
+  const confirmText = nextCompleted ? '确定勾选为已完成吗？' : '确定取消勾选为未完成吗？'
+  if (!window.confirm(confirmText)) {
+    event.target.checked = Boolean(record.completed)
+    return
+  }
+  try {
+    await axios.put(
+      `/api/admin/transactions/${recordType}/${record.id}/completion`,
+      { completed: nextCompleted },
+      authConfig()
+    )
+    record.completed = nextCompleted
+  } catch (err) {
+    event.target.checked = Boolean(record.completed)
+    alert(err.response?.data?.message || '完成状态更新失败，请稍后重试')
+  }
+}
+
+function todayStamp() {
+  const now = new Date()
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+async function exportXlsx(filename, sheetName, headers, rows, widths) {
+  const module = await import('xlsx')
+  const xlsx = module.default ?? module
+  const worksheet = xlsx.utils.aoa_to_sheet([headers, ...rows])
+  worksheet['!cols'] = widths.map((wch) => ({ wch }))
+  const workbook = xlsx.utils.book_new()
+  xlsx.utils.book_append_sheet(workbook, worksheet, sheetName)
+  const writeFile = xlsx.writeFileXLSX || xlsx.writeFile
+  writeFile(workbook, filename)
+}
+
+function exportProductTransactions() {
+  exportXlsx(
+    `农资汇总_${todayStamp()}.xlsx`,
+    '农资汇总',
+    ['审核完成时间', '申购农户', '电话', '农资', '数量', '审核结果', '审核意见', '状态'],
+    filteredProductTransactions.value.map((record) => [
+      formatDate(record.transactionTime),
+      record.farmerName || '未填写',
+      record.farmerPhone || '未填写',
+      record.itemName,
+      `${record.quantity} ${record.unit || ''}`.trim(),
+      statusLabel(record.status),
+      record.reviewComment || '—',
+      record.completed ? '已完成' : '未完成'
+    ]),
+    [21, 14, 16, 16, 10, 12, 20, 10]
+  )
+}
+
+function exportToolTransactions() {
+  exportXlsx(
+    `农具汇总_${todayStamp()}.xlsx`,
+    '农具汇总',
+    ['审核完成时间', '租借农户', '电话', '农具', '数量', '租期', '审核结果', '审核意见', '状态'],
+    filteredToolTransactions.value.map((record) => [
+      formatDate(record.transactionTime),
+      record.farmerName || '未填写',
+      record.farmerPhone || '未填写',
+      record.itemName,
+      `${record.quantity} ${record.unit || ''}`.trim(),
+      `${formatDate(record.startTime)} 至 ${formatDate(record.endTime)}`,
+      statusLabel(record.status),
+      record.reviewComment || '—',
+      record.completed ? '已完成' : '未完成'
+    ]),
+    [21, 14, 16, 16, 10, 46, 12, 20, 10]
+  )
 }
 
 onMounted(loadManagementData)
@@ -262,6 +352,9 @@ onMounted(loadManagementData)
             <h2>农资汇总</h2>
             <p>按申购农户或农资名称查询；共 {{ filteredProductTransactions.length }} 条匹配记录。</p>
           </div>
+          <button class="export-button" type="button" @click="exportProductTransactions">
+            一键导出表格
+          </button>
         </div>
         <input
           v-model="productSearch"
@@ -270,10 +363,30 @@ onMounted(loadManagementData)
           aria-label="按农户或农资名称查询"
           placeholder="输入农户姓名或农资名称查询"
         />
+        <div class="status-filters" role="group" aria-label="按完成状态筛选农资记录">
+          <button
+            type="button"
+            :aria-pressed="productStatusFilter === 'all'"
+            :class="{ active: productStatusFilter === 'all' }"
+            @click="productStatusFilter = 'all'"
+          >全部</button>
+          <button
+            type="button"
+            :aria-pressed="productStatusFilter === 'completed'"
+            :class="{ active: productStatusFilter === 'completed' }"
+            @click="productStatusFilter = 'completed'"
+          >已完成</button>
+          <button
+            type="button"
+            :aria-pressed="productStatusFilter === 'pending'"
+            :class="{ active: productStatusFilter === 'pending' }"
+            @click="productStatusFilter = 'pending'"
+          >未完成</button>
+        </div>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>审核完成时间</th><th>申购农户</th><th>电话</th><th>农资</th><th>数量</th><th>审核结果</th><th>审核意见</th></tr>
+              <tr><th>审核完成时间</th><th>申购农户</th><th>电话</th><th>农资</th><th>数量</th><th>审核结果</th><th>审核意见</th><th>状态</th><th>勾选完成</th></tr>
             </thead>
             <tbody>
               <tr v-for="record in filteredProductTransactions" :key="record.id">
@@ -288,9 +401,23 @@ onMounted(loadManagementData)
                   </span>
                 </td>
                 <td>{{ record.reviewComment || '—' }}</td>
+                <td>
+                  <span class="status-pill" :class="record.completed ? 'completed' : 'pending'">
+                    {{ record.completed ? '已完成' : '未完成' }}
+                  </span>
+                </td>
+                <td>
+                  <input
+                    class="completion-check"
+                    type="checkbox"
+                    :checked="Boolean(record.completed)"
+                    :aria-label="`将 ${record.itemName} 的农资记录标记为已完成`"
+                    @change="toggleCompletion(record, 'products', $event)"
+                  />
+                </td>
               </tr>
               <tr v-if="filteredProductTransactions.length === 0">
-                <td colspan="7" class="empty-cell">没有找到匹配的农资记录。</td>
+                <td colspan="9" class="empty-cell">没有找到匹配的农资记录。</td>
               </tr>
             </tbody>
           </table>
@@ -303,6 +430,9 @@ onMounted(loadManagementData)
             <h2>农具汇总</h2>
             <p>按租借农户或农具名称查询；共 {{ filteredToolTransactions.length }} 条匹配记录。</p>
           </div>
+          <button class="export-button" type="button" @click="exportToolTransactions">
+            一键导出表格
+          </button>
         </div>
         <input
           v-model="toolSearch"
@@ -311,10 +441,30 @@ onMounted(loadManagementData)
           aria-label="按农户或农具名称查询"
           placeholder="输入农户姓名或农具名称查询"
         />
+        <div class="status-filters" role="group" aria-label="按完成状态筛选农具记录">
+          <button
+            type="button"
+            :aria-pressed="toolStatusFilter === 'all'"
+            :class="{ active: toolStatusFilter === 'all' }"
+            @click="toolStatusFilter = 'all'"
+          >全部</button>
+          <button
+            type="button"
+            :aria-pressed="toolStatusFilter === 'completed'"
+            :class="{ active: toolStatusFilter === 'completed' }"
+            @click="toolStatusFilter = 'completed'"
+          >已完成</button>
+          <button
+            type="button"
+            :aria-pressed="toolStatusFilter === 'pending'"
+            :class="{ active: toolStatusFilter === 'pending' }"
+            @click="toolStatusFilter = 'pending'"
+          >未完成</button>
+        </div>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>审核完成时间</th><th>租借农户</th><th>电话</th><th>农具</th><th>数量</th><th>租期</th><th>审核结果</th><th>审核意见</th></tr>
+              <tr><th>审核完成时间</th><th>租借农户</th><th>电话</th><th>农具</th><th>数量</th><th>租期</th><th>审核结果</th><th>审核意见</th><th>状态</th><th>勾选完成</th></tr>
             </thead>
             <tbody>
               <tr v-for="record in filteredToolTransactions" :key="record.id">
@@ -330,9 +480,23 @@ onMounted(loadManagementData)
                   </span>
                 </td>
                 <td>{{ record.reviewComment || '—' }}</td>
+                <td>
+                  <span class="status-pill" :class="record.completed ? 'completed' : 'pending'">
+                    {{ record.completed ? '已完成' : '未完成' }}
+                  </span>
+                </td>
+                <td>
+                  <input
+                    class="completion-check"
+                    type="checkbox"
+                    :checked="Boolean(record.completed)"
+                    :aria-label="`将 ${record.itemName} 的农具记录标记为已完成`"
+                    @change="toggleCompletion(record, 'tools', $event)"
+                  />
+                </td>
               </tr>
               <tr v-if="filteredToolTransactions.length === 0">
-                <td colspan="8" class="empty-cell">没有找到匹配的农具记录。</td>
+                <td colspan="10" class="empty-cell">没有找到匹配的农具记录。</td>
               </tr>
             </tbody>
           </table>
@@ -467,6 +631,54 @@ h2 {
   outline: 3px solid rgba(52, 120, 76, 0.12);
 }
 
+.export-button {
+  padding: 9px 16px;
+  border: 1px solid #b9d3bd;
+  border-radius: 10px;
+  color: #245c39;
+  background: #edf4e8;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.export-button:hover {
+  background: #e2eede;
+}
+
+.status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.status-filters button {
+  padding: 7px 16px;
+  border: 1px solid #dbe4d8;
+  border-radius: 999px;
+  color: #657568;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+
+.status-filters button.active {
+  color: #245c39;
+  border-color: #b9d3bd;
+  background: #edf4e8;
+  font-weight: 700;
+}
+
+.completion-check {
+  width: 18px;
+  height: 18px;
+  accent-color: #34784c;
+  cursor: pointer;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -538,6 +750,16 @@ td {
 .status-pill.rejected {
   color: #a4473e;
   background: #fbefed;
+}
+
+.status-pill.completed {
+  color: #2c7042;
+  background: #e8f4e9;
+}
+
+.status-pill.pending {
+  color: #8a6a2c;
+  background: #fbf3e2;
 }
 
 @media (max-width: 640px) {

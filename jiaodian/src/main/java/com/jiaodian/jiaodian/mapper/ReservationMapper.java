@@ -42,4 +42,7 @@ public interface ReservationMapper extends BaseMapper<Reservation> {
             @Param("reviewerId") Long reviewerId,
             @Param("comment") String comment,
             @Param("reviewTime") Date reviewTime);
+
+    @Update("UPDATE reservations SET completed = #{completed} WHERE id = #{id}")
+    int updateCompletion(@Param("id") Long id, @Param("completed") boolean completed);
 }

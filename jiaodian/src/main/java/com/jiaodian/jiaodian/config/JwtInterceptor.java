@@ -66,6 +66,8 @@ public class JwtInterceptor implements HandlerInterceptor {
                 || "/produce-categories".equals(path)
                 || "/gallery-photos".equals(path)
                 || path.matches("/produce-categories/[^/]+")
+                || path.matches("/produce-categories/[^/]+/varieties")
+                || path.matches("/produce-varieties/\\d+")
                 || "/notifications".equals(path)
                 || path.startsWith("/uploads/news/")
                 || path.startsWith("/uploads/catalog/");

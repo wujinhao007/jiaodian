@@ -1,5 +1,6 @@
 package com.jiaodian.jiaodian.service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -58,6 +59,8 @@ public class RentalService {
         rental.setUserId(userId);
         rental.setToolId(req.getToolId());
         rental.setQuantity(req.getQuantity());
+        // 保存下单时的租金单价，后续管理员调价不会改变这笔历史账单金额。
+        rental.setUnitPrice(tool.getPrice() == null ? BigDecimal.ZERO : tool.getPrice());
         rental.setStartTime(req.getStartTime());
         rental.setEndTime(req.getEndTime());
         rental.setCreateTime(new Date());

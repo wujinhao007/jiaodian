@@ -1,5 +1,6 @@
 package com.jiaodian.jiaodian.entity;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -21,6 +22,8 @@ public class Reservation {
     private Long productId;
     /** 预定数量。 */
     private Integer quantity;
+    /** 下单时的农资单价快照，记账本按此金额统计历史账单。 */
+    private BigDecimal unitPrice;
     /** 预定提交时间。 */
     private Date createTime;
     /** 审批状态；新建预定时为 PENDING。 */
@@ -28,4 +31,6 @@ public class Reservation {
     private Long reviewerId;
     private String reviewComment;
     private Date reviewTime;
+    /** 管理员是否已将这笔预定标记为已完成。 */
+    private Boolean completed;
 }

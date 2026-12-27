@@ -1,13 +1,17 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import axios from 'axios'
+import { useRoute, useRouter } from 'vue-router'
 
+const route = useRoute()
+const router = useRouter()
 const name = ref('')
 const phone = ref('')
 const address = ref('')
 const isAdmin = ref(false)
 const isEditingProfile = ref(false)
 const isSavingProfile = ref(false)
+const profilePrompt = ref(false)
 const savedProfile = ref({ name: '', phone: '', address: '' })
 
 onMounted(() => {
@@ -21,16 +25,24 @@ onMounted(() => {
     address: address.value
   }
   isAdmin.value = user.role === 'ADMIN'
+  if (route.query.edit === '1') {
+    isEditingProfile.value = true
+    profilePrompt.value = true
+  }
 })
 
 async function saveProfile() {
+  if (!name.value.trim() || !phone.value.trim() || !address.value.trim()) {
+    alert('请填写完整的姓名、电话和地址')
+    return
+  }
   const token = localStorage.getItem('token')
   isSavingProfile.value = true
   try {
     const res = await axios.put('/api/users/me', {
-      name: name.value,
-      phone: phone.value,
-      address: address.value
+      name: name.value.trim(),
+      phone: phone.value.trim(),
+      address: address.value.trim()
     }, {
       headers: { Authorization: 'Bearer ' + token }
     })
@@ -41,7 +53,11 @@ async function saveProfile() {
       address: address.value
     }
     isEditingProfile.value = false
+    profilePrompt.value = false
     alert('保存成功')
+    if (route.query.redirect) {
+      await router.push(String(route.query.redirect))
+    }
   } catch (err) {
     const message = err.response?.data?.message || err.message || '保存失败'
     alert('保存失败：' + message)
@@ -71,6 +87,10 @@ function logout() {
       <h1>个人中心</h1>
       <p>管理个人资料，快速进入常用功能。</p>
     </header>
+
+    <p v-if="profilePrompt" class="profile-hint" role="status">
+      提交农资预定或农具租借前需要先填写完整的姓名、电话和地址；保存后将自动返回刚才的页面继续办理。
+    </p>
 
     <section class="profile-panel">
       <div class="profile-panel-heading">
@@ -140,6 +160,24 @@ function logout() {
         </span>
         <span class="menu-arrow" aria-hidden="true">›</span>
       </router-link>
+
+      <div class="profile-menu-group">
+        <p class="profile-menu-label">常用工具</p>
+        <router-link to="/ledger" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>记账本</strong>
+            <small>查看预定与租借支出、收购收入，统计收支金额</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+        <router-link to="/memo" class="profile-menu-item">
+          <span class="menu-item-copy">
+            <strong>备忘录</strong>
+            <small>记录农事安排和待办提醒</small>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </router-link>
+      </div>
 
       <div v-if="isAdmin" class="profile-menu-group">
         <p class="profile-menu-label">管理员功能</p>
@@ -236,6 +274,17 @@ function logout() {
   color: #738276;
 }
 
+.profile-hint {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #cfe0c7;
+  border-radius: 12px;
+  color: #2f5b3c;
+  background: #eef5e6;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 .profile-menu {
   overflow: hidden;
   border: 1px solid #e3e9dd;
@@ -309,6 +358,10 @@ function logout() {
 
 .profile-menu-group .profile-menu-item {
   padding-left: 26px;
+}
+
+.profile-menu-group .profile-menu-item:last-child {
+  border-bottom: 0;
 }
 
 .logout-item .menu-item-copy strong {

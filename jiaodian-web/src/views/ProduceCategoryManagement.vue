@@ -9,8 +9,18 @@ const loadError = ref('')
 const editingId = ref(null)
 const saving = ref(false)
 const isUploadingImage = ref(false)
-const imageFileInput = ref(null)
 const form = reactive({ slug: '', name: '', description: '', image: '' })
+
+const varietiesByCategory = reactive({})
+const expandedVarietyCategoryId = ref(null)
+const varietiesLoading = ref(false)
+const varietySaving = ref(false)
+const varietyUploading = ref(false)
+const varietyForm = reactive({ id: null, categoryId: null, name: '', image: '', description: '' })
+
+function openImagePicker(inputId) {
+  document.getElementById(inputId)?.click()
+}
 
 async function loadCategories() {
   loading.value = true
@@ -117,6 +127,141 @@ async function deleteCategory(category) {
 }
 
 onMounted(loadCategories)
+
+async function toggleVarieties(category) {
+  if (expandedVarietyCategoryId.value === category.id) {
+    expandedVarietyCategoryId.value = null
+    cancelVarietyForm()
+    return
+  }
+  expandedVarietyCategoryId.value = category.id
+  startCreateVariety(category)
+  varietiesLoading.value = true
+  try {
+    const response = await axios.get(
+      `/api/produce-categories/${encodeURIComponent(category.slug)}/varieties`
+    )
+    varietiesByCategory[category.id] = Array.isArray(response.data?.data) ? response.data.data : []
+  } catch (error) {
+    varietiesByCategory[category.id] = varietiesByCategory[category.id] || []
+    alert(error.response?.data?.message || '品种加载失败')
+  } finally {
+    varietiesLoading.value = false
+  }
+}
+
+function startCreateVariety(category) {
+  Object.assign(varietyForm, {
+    id: null,
+    categoryId: category.id,
+    name: '',
+    image: '',
+    description: ''
+  })
+}
+
+function editVariety(category, variety) {
+  Object.assign(varietyForm, {
+    id: variety.id,
+    categoryId: category.id,
+    name: variety.name,
+    image: variety.image || '',
+    description: variety.description || ''
+  })
+}
+
+function cancelVarietyForm() {
+  Object.assign(varietyForm, {
+    id: null,
+    categoryId: expandedVarietyCategoryId.value,
+    name: '',
+    image: '',
+    description: ''
+  })
+}
+
+async function uploadVarietyImage(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  if (file.size > 5 * 1024 * 1024) {
+    alert('图片不能超过 5 MB')
+    event.target.value = ''
+    return
+  }
+
+  varietyUploading.value = true
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await axios.post('/api/products/images', formData, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    })
+    const imageUrl = safeResourceUrl(response.data.data)
+    if (!imageUrl) throw new Error('图片上传接口返回了无效地址')
+    varietyForm.image = imageUrl
+  } catch (error) {
+    alert(error.response?.data?.message || error.message || '图片上传失败')
+  } finally {
+    varietyUploading.value = false
+    event.target.value = ''
+  }
+}
+
+async function saveVariety() {
+  const imageUrl = varietyForm.image.trim()
+  if (!varietyForm.name.trim()) {
+    alert('请填写品种名称')
+    return
+  }
+  if (imageUrl && !safeResourceUrl(imageUrl)) {
+    alert('图片链接无效，请使用 http(s) 地址或站内路径')
+    return
+  }
+
+  const categoryId = varietyForm.categoryId
+  const payload = {
+    categoryId,
+    name: varietyForm.name.trim(),
+    description: varietyForm.description.trim(),
+    image: imageUrl || null
+  }
+  varietySaving.value = true
+  try {
+    const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+    const list = varietiesByCategory[categoryId] || []
+    if (varietyForm.id) {
+      const response = await axios.put(`/api/produce-varieties/${varietyForm.id}`, payload, config)
+      varietiesByCategory[categoryId] = list.map(variety =>
+        variety.id === varietyForm.id ? response.data.data : variety
+      )
+      alert('品种已更新')
+    } else {
+      const response = await axios.post('/api/produce-varieties', payload, config)
+      varietiesByCategory[categoryId] = [...list, response.data.data]
+      alert('品种已添加')
+    }
+    cancelVarietyForm()
+  } catch (error) {
+    alert(error.response?.data?.message || '保存品种失败')
+  } finally {
+    varietySaving.value = false
+  }
+}
+
+async function deleteVariety(category, variety) {
+  if (!window.confirm(`确定删除品种“${variety.name}”？`)) return
+  try {
+    await axios.delete(`/api/produce-varieties/${variety.id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    })
+    varietiesByCategory[category.id] = (varietiesByCategory[category.id] || [])
+      .filter(item => item.id !== variety.id)
+    if (varietyForm.id === variety.id) cancelVarietyForm()
+    alert('品种已删除')
+  } catch (error) {
+    alert(error.response?.data?.message || '删除品种失败')
+  }
+}
 </script>
 
 <template>
@@ -174,10 +319,10 @@ onMounted(loadCategories)
                 type="button"
                 class="produce-secondary-button"
                 :disabled="isUploadingImage || saving"
-                @click="imageFileInput?.click()"
+                @click="openImagePicker(`category-image-file-${category.id}`)"
               >{{ isUploadingImage ? '上传中…' : '本地上传' }}</button>
               <input
-                ref="imageFileInput"
+                :id="`category-image-file-${category.id}`"
                 class="produce-file-input"
                 type="file"
                 accept="image/png,image/jpeg,image/gif,image/webp"
@@ -213,8 +358,90 @@ onMounted(loadCategories)
             <p>{{ category.description || '暂无分类介绍' }}</p>
             <div class="produce-card-actions">
               <button :disabled="isUploadingImage" @click="editCategory(category)">编辑</button>
-              <button class="produce-delete-button" :disabled="isUploadingImage" @click="deleteCategory(category)">删除</button>
+              <button class="button-danger" :disabled="isUploadingImage" @click="deleteCategory(category)">删除</button>
+              <button
+                type="button"
+                class="produce-secondary-button"
+                @click="toggleVarieties(category)"
+              >{{ expandedVarietyCategoryId === category.id ? '收起品种管理' : '品种管理' }}</button>
             </div>
+          </div>
+
+          <div v-if="expandedVarietyCategoryId === category.id" class="variety-panel">
+            <p v-if="varietiesLoading" class="variety-state">正在加载品种…</p>
+            <ul v-else class="variety-list">
+              <li v-for="variety in (varietiesByCategory[category.id] || [])" :key="variety.id">
+                <img
+                  v-if="safeResourceUrl(variety.image)"
+                  :src="safeResourceUrl(variety.image)"
+                  :alt="variety.name"
+                />
+                <span v-else class="variety-placeholder">无图</span>
+                <div class="variety-copy">
+                  <strong>{{ variety.name }}</strong>
+                  <p>{{ variety.description || '暂无品种介绍' }}</p>
+                </div>
+                <div class="produce-card-actions variety-item-actions">
+                  <button type="button" @click="editVariety(category, variety)">编辑</button>
+                  <button type="button" class="button-danger" @click="deleteVariety(category, variety)">删除</button>
+                </div>
+              </li>
+              <li v-if="!(varietiesByCategory[category.id] || []).length" class="variety-state">
+                尚未添加品种，可在下方新增。
+              </li>
+            </ul>
+
+            <form class="variety-form" @submit.prevent="saveVariety">
+              <h3>{{ varietyForm.id ? '编辑品种' : '新增品种' }}</h3>
+              <label>
+                品种名称
+                <input v-model="varietyForm.name" maxlength="50" placeholder="例如：小米辣、二荆条" required />
+              </label>
+              <label>
+                品种介绍
+                <textarea v-model="varietyForm.description" maxlength="1000" rows="3" placeholder="品种特点、口感、适合的种植或食用方式"></textarea>
+              </label>
+              <label>
+                品种图片
+                <span class="produce-image-hint">可粘贴图片链接，也可上传本地图片（PNG/JPG/GIF/WebP，最大 5 MB）。</span>
+                <div class="produce-image-actions">
+                  <input
+                    v-model="varietyForm.image"
+                    type="text"
+                    maxlength="255"
+                    placeholder="图片链接（http(s) 或站内路径）"
+                  />
+                  <button
+                    type="button"
+                    class="produce-secondary-button"
+                    :disabled="varietyUploading || varietySaving"
+                    @click="openImagePicker(`variety-image-file-${category.id}`)"
+                  >{{ varietyUploading ? '上传中…' : '本地上传' }}</button>
+                  <input
+                    :id="`variety-image-file-${category.id}`"
+                    class="produce-file-input"
+                    type="file"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
+                    aria-label="选择要上传的品种图片"
+                    @change="uploadVarietyImage"
+                  />
+                </div>
+                <img
+                  v-if="safeResourceUrl(varietyForm.image)"
+                  :src="safeResourceUrl(varietyForm.image)"
+                  alt="品种图片预览"
+                  class="produce-image-preview"
+                />
+              </label>
+              <div class="produce-card-actions">
+                <button type="submit" :disabled="varietySaving || varietyUploading">
+                  {{ varietySaving ? '保存中…' : (varietyForm.id ? '保存品种' : '添加品种') }}
+                </button>
+                <button type="button" class="produce-secondary-button" :disabled="varietySaving || varietyUploading" @click="cancelVarietyForm">
+                  取消
+                </button>
+              </div>
+            </form>
           </div>
         </template>
       </li>
@@ -365,11 +592,21 @@ onMounted(loadCategories)
 
 .produce-image-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.produce-secondary-button,
-.produce-card-actions button {
+.produce-image-actions input[type="text"] {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.produce-image-actions .produce-secondary-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.produce-secondary-button {
   min-height: 38px;
   padding: 8px 14px;
   border: 1px solid #dbe4d8;
@@ -378,25 +615,6 @@ onMounted(loadCategories)
   background: #fff;
   cursor: pointer;
   font: inherit;
-}
-
-.produce-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 14px;
-}
-
-.produce-card-actions button:first-child {
-  border-color: #34784c;
-  color: #fff;
-  background: #34784c;
-}
-
-.produce-card-actions .produce-delete-button {
-  border-color: #ecd7d4;
-  color: #a94037;
-  background: #fff;
 }
 
 .produce-secondary-button:disabled,
@@ -416,6 +634,91 @@ onMounted(loadCategories)
   object-fit: cover;
 }
 
+.variety-panel {
+  grid-column: 1 / -1;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #dfe7da;
+}
+
+.variety-state {
+  margin: 0;
+  padding: 10px 0;
+  color: #738276;
+  font-size: 13px;
+}
+
+.variety-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.variety-list > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid #e6ebdf;
+  border-radius: 10px;
+  background: #fbfcf8;
+}
+
+.variety-list img,
+.variety-placeholder {
+  display: grid;
+  width: 64px;
+  height: 56px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  color: #8a978b;
+  background: #eef3e8;
+  object-fit: cover;
+  font-size: 12px;
+}
+
+.variety-copy {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.variety-copy strong {
+  color: #2a4030;
+  font-size: 15px;
+}
+
+.variety-copy p {
+  margin: 0;
+  overflow: hidden;
+  color: #738276;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variety-item-actions {
+  margin-top: 0;
+  flex: 0 0 auto;
+}
+
+.variety-form {
+  padding: 18px;
+  border: 1px solid #e0e8d8;
+  border-radius: 12px;
+  background: #f7faf2;
+}
+
+.variety-form h3 {
+  margin: 0 0 12px;
+  color: #2a4030;
+  font-size: 16px;
+}
+
 @media (max-width: 620px) {
   .produce-manage-list {
     grid-template-columns: 1fr;
@@ -427,6 +730,10 @@ onMounted(loadCategories)
 
   .produce-image-actions {
     flex-direction: column;
+  }
+
+  .variety-list > li {
+    flex-wrap: wrap;
   }
 }
 </style>

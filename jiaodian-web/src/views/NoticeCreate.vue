@@ -414,7 +414,7 @@ watch(isManagementPage, (isManagement) => {
             </a>
             <div class="news-actions">
               <button type="button" @click="startEditing(item)">编辑</button>
-              <button type="button" class="delete-action" @click="deleteNews(item)">删除</button>
+              <button type="button" class="button-danger" @click="deleteNews(item)">删除</button>
             </div>
           </template>
         </article>
@@ -580,36 +580,6 @@ header p:last-child {
   font-weight: 650;
 }
 
-.news-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.news-actions button {
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 8px;
-  color: #fff;
-  background: #34784c;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.news-actions .delete-action {
-  background: #a94037;
-}
-
-.news-actions .secondary-action {
-  border: 1px solid #dbe4d8;
-  color: #52675a;
-  background: #fff;
-}
-
 .news-actions button:disabled {
   cursor: wait;
   opacity: 0.65;
@@ -715,18 +685,6 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-button {
-  min-height: 42px;
-  padding: 9px 18px;
-  border: 0;
-  border-radius: 9px;
-  color: #fff;
-  background: #34784c;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
 }
 
 button:disabled {

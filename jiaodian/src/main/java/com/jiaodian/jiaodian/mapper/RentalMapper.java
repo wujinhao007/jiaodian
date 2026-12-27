@@ -52,4 +52,7 @@ public interface RentalMapper extends BaseMapper<Rental> {
             @Param("reviewerId") Long reviewerId,
             @Param("comment") String comment,
             @Param("reviewTime") Date reviewTime);
+
+    @Update("UPDATE rentals SET completed = #{completed} WHERE id = #{id}")
+    int updateCompletion(@Param("id") Long id, @Param("completed") boolean completed);
 }

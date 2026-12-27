@@ -33,6 +33,21 @@ function isHomePage() {
   return route.path === "/";
 }
 
+/**
+ * 判断当前路由是否为与首页同一版式的满宽访客页面。
+ * @returns 首页、新闻通知、产品中心、业务办理与关于我们页面返回 true。
+ */
+function isFullBleedPage() {
+  return [
+    "/news",
+    "/produce",
+    "/business",
+    "/about"
+  ].some((path) => route.path === path)
+    || route.path.startsWith("/news/")
+    || route.path.startsWith("/produce/");
+}
+
 const systemEntry = "/profile";
 const systemEntryLabel = "个人中心";
 
@@ -46,7 +61,7 @@ const isBusinessSectionActive = computed(() => (
   route.path === "/business" || route.path.startsWith("/products") || route.path.startsWith("/tools")
 ));
 const isAboutSectionActive = computed(() => (
-  route.path === "/" && ["#about", "#contact", "#gallery"].includes(route.hash)
+  route.path === "/about"
 ));
 
 async function loadProduceCategories() {
@@ -244,7 +259,7 @@ onUnmounted(() => {
           @focusout="closeNavigationMenu('about', $event)"
         >
           <router-link
-            to="/#about"
+            to="/about"
             :class="{ 'nav-section-active': isAboutSectionActive }"
             @click="closeAllNavigationMenus"
           >关于我们</router-link>
@@ -257,9 +272,9 @@ onUnmounted(() => {
             @click.stop="toggleNavigationMenu('about', $event)"
           >⌄</button>
           <div class="nav-dropdown-menu">
-            <router-link to="/#about" @click="closeAllNavigationMenus">合作社简介</router-link>
-            <router-link to="/#contact" @click="closeAllNavigationMenus">联系我们</router-link>
-            <router-link to="/#gallery" @click="closeAllNavigationMenus">精美图集</router-link>
+            <router-link to="/about#about" @click="closeAllNavigationMenus">合作社简介</router-link>
+            <router-link to="/about#contact" @click="closeAllNavigationMenus">联系我们</router-link>
+            <router-link to="/about#gallery" @click="closeAllNavigationMenus">精美图集</router-link>
           </div>
         </div>
         <router-link
@@ -271,10 +286,13 @@ onUnmounted(() => {
         <router-link v-else to="/login" class="nav-login" @click="closeAllNavigationMenus">进入系统</router-link>
       </div>
     </nav>
-    <main class="page-shell" :class="{ 'auth-shell': isAuthPage(), 'home-shell': isHomePage() }">
+    <main
+      class="page-shell"
+      :class="{ 'auth-shell': isAuthPage(), 'home-shell': isHomePage() || isFullBleedPage() }"
+    >
       <router-view></router-view>
     </main>
-    <footer v-if="!isAuthPage() && !isHomePage()" class="app-footer">
+    <footer v-if="!isAuthPage() && !isHomePage() && !isFullBleedPage()" class="app-footer">
       扎根田间 · 服务每一份耕耘
     </footer>
   </div>

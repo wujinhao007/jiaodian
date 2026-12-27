@@ -19,9 +19,13 @@ import Profile from '../views/Profile.vue'
 import FarmerManagement from '../views/FarmerManagement.vue'
 import ProduceCenter from '../views/ProduceCenter.vue'
 import ProduceCategory from '../views/ProduceCategory.vue'
+import VarietyDetail from '../views/VarietyDetail.vue'
 import ProduceCategoryCreate from '../views/ProduceCategoryCreate.vue'
 import ProduceCategoryManagement from '../views/ProduceCategoryManagement.vue'
 import GalleryManagement from '../views/GalleryManagement.vue'
+import Ledger from '../views/Ledger.vue'
+import Memo from '../views/Memo.vue'
+import About from '../views/About.vue'
 
 // 前端页面路由表：将浏览器路径映射到业务页面组件。
 const routes = [
@@ -35,6 +39,8 @@ const routes = [
     { path: '/review', component: ReviewList, meta: { requiresAdmin: true }},
     { path: '/mine', component: MyReservations, meta: { requiresAuth: true }},
     { path: '/my-rentals', component: MyRentals, meta: { requiresAuth: true }},
+    { path: '/ledger', component: Ledger, meta: { requiresAuth: true }},
+    { path: '/memo', component: Memo, meta: { requiresAuth: true }},
     { path: '/tools', component: ToolList },
     { path: '/tools/:id', component: ToolDetail },
     { path: '/business', component: BusinessCenter },
@@ -46,6 +52,8 @@ const routes = [
     { path: '/produce-category-management', component: ProduceCategoryManagement, meta: { requiresAdmin: true }},
     { path: '/produce', component: ProduceCenter },
     { path: '/produce/:category', component: ProduceCategory },
+    { path: '/produce/:category/variety/:id', component: VarietyDetail },
+    { path: '/about', component: About },
     { path: '/news-management', component: NoticeCreate, meta: { requiresAdmin: true }},
     { path: '/notice-create', component: NoticeCreate, meta: { requiresAdmin: true }},
     { path: '/profile', component: Profile, meta: { requiresAuth: true }},
