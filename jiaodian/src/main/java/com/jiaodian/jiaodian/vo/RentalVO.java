@@ -13,8 +13,12 @@ public class RentalVO {
     private Long id;
     /** 申请用户的显示名称。 */
     private String userName;
+    /** 被租借农具主键，供前端跳转农具详情。 */
+    private Long toolId;
     /** 被租借农具名称。 */
     private String toolName;
+    /** 农具图片地址。 */
+    private String image;
     /** 申请租借数量。 */
     private Integer quantity;
     /** 租借开始时间。 */

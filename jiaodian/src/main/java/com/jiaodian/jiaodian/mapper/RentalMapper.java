@@ -27,8 +27,9 @@ public interface RentalMapper extends BaseMapper<Rental> {
             + "WHERE r.status = 'PENDING'")
     List<RentalVO> selectPendingWithNames();
 
-    @Select("SELECT r.id AS id, COALESCE(t.name, '未知') AS toolName, "
-            + "r.quantity AS quantity, r.start_time AS startTime, r.end_time AS endTime, "
+    @Select("SELECT r.id AS id, r.tool_id AS toolId, COALESCE(t.name, '未知') AS toolName, "
+            + "t.image AS image, r.quantity AS quantity, "
+            + "r.start_time AS startTime, r.end_time AS endTime, "
             + "r.create_time AS createTime, r.status AS status, "
             + "r.review_comment AS reviewComment, r.review_time AS reviewTime "
             + "FROM rentals r LEFT JOIN tools t ON t.id = r.tool_id "

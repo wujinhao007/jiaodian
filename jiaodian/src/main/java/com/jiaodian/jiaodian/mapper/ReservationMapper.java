@@ -26,8 +26,8 @@ public interface ReservationMapper extends BaseMapper<Reservation> {
             + "WHERE r.status = 'PENDING'")
     List<ReservationVO> selectPendingWithNames();
 
-    @Select("SELECT r.id AS id, COALESCE(p.name, '未知') AS productName, "
-            + "r.quantity AS quantity, r.status AS status, r.create_time AS createTime, "
+    @Select("SELECT r.id AS id, r.product_id AS productId, COALESCE(p.name, '未知') AS productName, "
+            + "p.image AS image, r.quantity AS quantity, r.status AS status, r.create_time AS createTime, "
             + "r.review_comment AS reviewComment, r.review_time AS reviewTime "
             + "FROM reservations r LEFT JOIN products p ON p.id = r.product_id "
             + "WHERE r.user_id = #{userId}")
