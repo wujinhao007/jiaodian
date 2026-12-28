@@ -2362,3 +2362,80 @@ button:disabled {
     max-height: 340px;
   }
 }
+
+/* 手机端（≤480px）全局排版微调：导航、页面容器与页脚 */
+@media (max-width: 480px) {
+  .app-nav {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .brand-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .brand-copy strong {
+    font-size: 16px;
+  }
+
+  .brand-copy small {
+    margin-top: 2px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-links {
+    gap: 2px 0;
+  }
+
+  .nav-links > a,
+  .nav-dropdown > a,
+  .nav-dropdown-heading {
+    padding: 7px 6px;
+    font-size: 12px;
+  }
+
+  .nav-dropdown-toggle {
+    width: 20px;
+    height: 28px;
+  }
+
+  .nav-links a.nav-login {
+    top: 10px;
+    right: 12px;
+    min-width: 72px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .nav-dropdown-menu {
+    min-width: 128px;
+    max-width: calc(100vw - 28px);
+  }
+
+  .page-shell {
+    width: calc(100% - 16px);
+    margin: 16px auto 20px;
+    padding: 16px 12px;
+  }
+
+  .page-shell.auth-shell {
+    width: calc(100% - 16px);
+    margin: 16px auto;
+    padding: 0;
+  }
+
+  .app-footer {
+    padding: 0 12px 18px;
+    font-size: 11px;
+  }
+
+  .home-hero {
+    padding: 44px 22px 60px;
+  }
+
+  .page-band {
+    padding: 44px 18px 38px;
+  }
+}

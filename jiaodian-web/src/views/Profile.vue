@@ -499,4 +499,25 @@ function logout() {
     grid-column: auto;
   }
 }
+
+/* 手机端：收紧资料卡与菜单留白，保证菜单项点击区域足够 */
+@media (max-width: 480px) {
+  .profile-panel {
+    padding: 16px 14px;
+    border-radius: 13px;
+  }
+
+  .profile-menu-item {
+    min-height: 62px;
+    padding: 10px 14px;
+  }
+
+  .profile-menu-group .profile-menu-item {
+    padding-left: 20px;
+  }
+
+  .profile-menu-label {
+    margin: 10px 14px 6px;
+  }
+}
 </style>

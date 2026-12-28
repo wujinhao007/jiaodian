@@ -578,14 +578,100 @@ onMounted(loadLedger)
     grid-template-columns: 1fr;
   }
 
-  .ledger-row {
+  /* 窄屏改为上下排列后必须让子项撑满整行，否则标题会被压成一字一行 */
+  .ledger-list li.ledger-row {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledger-row-main {
+    width: 100%;
     align-items: flex-start;
+  }
+
+  .entry-copy {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .ledger-row-side {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+/* 手机端：压缩卡片留白，筛选改为三等分按钮，账单右侧信息可换行 */
+@media (max-width: 480px) {
+  .ledger-stats {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    padding: 16px 18px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+
+  .ledger-panel {
+    padding: 16px 14px;
+    border-radius: 13px;
+  }
+
+  .ledger-list-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledger-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filter-button {
+    width: 100%;
+    height: 36px;
+    padding: 0;
+  }
+
+  .ledger-list li.ledger-row {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .ledger-row-main {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .ledger-row-side {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .entry-copy strong {
+    font-size: 13px;
+  }
+
+  .entry-copy small {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .income-form input {
+    min-height: 40px;
+  }
+
+  .quantity-field {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+
+  .income-form-actions button {
+    width: 100%;
   }
 }
 </style>

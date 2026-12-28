@@ -245,4 +245,20 @@ onMounted(loadMine)
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* 手机端：降低封面高度，页脚信息允许换行 */
+@media (max-width: 480px) {
+  .rental-image {
+    height: 150px;
+  }
+
+  .rental-copy {
+    padding: 14px 14px 16px;
+  }
+
+  .rental-footer {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
 </style>

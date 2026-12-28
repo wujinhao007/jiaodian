@@ -319,4 +319,34 @@ onMounted(loadMemos)
   font-size: 14px;
   line-height: 1.7;
 }
+
+/* 手机端：压缩面板留白，操作按钮铺满一行便于点击 */
+@media (max-width: 480px) {
+  .memo-panel {
+    padding: 16px 14px;
+    border-radius: 13px;
+  }
+
+  .memo-list li.memo-item {
+    padding: 14px;
+  }
+
+  .memo-form textarea,
+  .memo-item textarea {
+    min-height: 84px;
+  }
+
+  .memo-form-actions button {
+    width: 100%;
+  }
+
+  .memo-item-actions {
+    width: 100%;
+  }
+
+  .memo-item-actions button {
+    flex: 1;
+    padding: 0 12px;
+  }
+}
 </style>
