@@ -5,6 +5,7 @@ import java.util.List;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.GalleryPhotoRequest;
@@ -20,6 +21,8 @@ public class GalleryPhotoService {
     private GalleryPhotoMapper galleryPhotoMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private VideoStorageService videoStorageService;
 
     public List<GalleryPhoto> list() {
         QueryWrapper<GalleryPhoto> query = new QueryWrapper<>();
@@ -66,6 +69,20 @@ public class GalleryPhotoService {
         photo.setImage(request.getImage().trim());
         photo.setDescription(request.getDescription() == null
                 ? "" : request.getDescription().trim());
+        String video = request.getVideo();
+        photo.setVideo(video == null || video.trim().isEmpty() ? null : video.trim());
+    }
+
+    /**
+     * 上传图集视频，供管理员为图集照片附加视频。
+     *
+     * @param userId 当前登录管理员 ID
+     * @param video 上传的视频文件
+     * @return 视频的站内访问地址
+     */
+    public String uploadVideo(Long userId, MultipartFile video) {
+        requireAdmin(userId);
+        return videoStorageService.storeVideo(video);
     }
 
     private void requireAdmin(Long userId) {

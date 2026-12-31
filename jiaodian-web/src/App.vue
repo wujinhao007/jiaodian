@@ -149,10 +149,10 @@ onUnmounted(() => {
 <template>
   <div>
     <nav v-if="!isAuthPage()" class="app-nav">
-      <router-link to="/" class="brand" aria-label="椒点首页">
-        <img class="brand-logo" src="/images/logo.png" alt="椒点农业合作社平台" />
+      <router-link to="/" class="brand" aria-label="纳雍县八零版种养殖农民专业合作社首页">
+        <img class="brand-logo" src="/images/logo.png" alt="纳雍县八零版种养殖农民专业合作社标志" />
         <span class="brand-copy">
-          <strong>椒点</strong>
+          <strong>纳雍县八零版种养殖农民专业合作社</strong>
           <small>农业合作社服务平台</small>
         </span>
       </router-link>

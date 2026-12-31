@@ -1,0 +1,68 @@
+.mine-head {
+  display: flex;
+  align-items: center;
+  padding: 40rpx 32rpx;
+  border-radius: 20rpx;
+  background-color: #ffffff;
+}
+
+.mine-avatar {
+  font-size: 88rpx;
+  line-height: 1;
+}
+
+.mine-name {
+  margin-left: 24rpx;
+  color: #1f3b2b;
+  font-size: 44rpx;
+  font-weight: 800;
+}
+
+.mine-card {
+  margin-top: 24rpx;
+}
+
+.mine-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #edf0ea;
+}
+
+.mine-row:last-child {
+  border-bottom: 0;
+}
+
+.mine-label {
+  width: 140rpx;
+  flex: 0 0 auto;
+  color: #555555;
+  font-size: 36rpx;
+}
+
+.mine-value {
+  flex: 1;
+  color: #1f3b2b;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.mine-empty {
+  color: #555555;
+  font-weight: 400;
+}
+
+.mine-button {
+  margin-top: 40rpx;
+}
+
+/* 退出登录：白底红字红边框 */
+.mine-logout {
+  margin-top: 24rpx;
+  border: 2rpx solid #c0392b;
+  color: #c0392b;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}

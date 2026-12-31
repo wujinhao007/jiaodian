@@ -72,6 +72,12 @@ watch(category, loadNews, { immediate: true })
               <span v-else>{{ part.text }}</span>
             </template>
           </p>
+          <video
+            v-if="safeResourceUrl(notification.video)"
+            class="news-video"
+            :src="safeResourceUrl(notification.video)"
+            controls
+          ></video>
           <a
             v-if="safeResourceUrl(notification.link)"
             :href="safeResourceUrl(notification.link)"
@@ -144,6 +150,15 @@ watch(category, loadNews, { immediate: true })
   margin-top: 12px;
   color: #34784c;
   font-weight: 650;
+}
+
+.news-video {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: #0b1a10;
 }
 
 </style>

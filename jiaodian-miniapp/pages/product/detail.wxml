@@ -1,0 +1,38 @@
+<view wx:if="{{loading}}" class="page">
+  <view class="empty">正在加载商品…</view>
+</view>
+
+<view wx:elif="{{!product}}" class="page">
+  <view class="empty">商品不存在或已下架</view>
+</view>
+
+<view wx:else class="page detail-page">
+  <view class="detail-image">
+    <image
+      wx:if="{{product.imageUrl}}"
+      class="detail-image-img"
+      src="{{product.imageUrl}}"
+      mode="widthFix"
+    />
+    <text wx:else class="detail-image-placeholder">🧪</text>
+  </view>
+
+  <view class="card detail-card">
+    <text class="detail-name">{{product.name}}</text>
+    <text class="detail-price">{{product.priceText}}</text>
+    <text class="detail-stock {{product.soldOut ? 'detail-soldout' : ''}}">{{product.stockText}}</text>
+  </view>
+
+  <view class="card detail-card">
+    <text class="detail-section-title">商品介绍</text>
+    <text class="detail-desc">{{product.description || '暂无介绍'}}</text>
+  </view>
+
+  <view class="detail-bar">
+    <button
+      class="detail-button {{product.soldOut ? 'detail-button-disabled' : ''}}"
+      disabled="{{product.soldOut}}"
+      bindtap="goReserve"
+    >{{product.soldOut ? '已卖完' : '立即预定'}}</button>
+  </view>
+</view>

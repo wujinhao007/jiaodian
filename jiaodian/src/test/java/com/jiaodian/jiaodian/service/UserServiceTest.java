@@ -22,6 +22,8 @@ import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.ProfileRequest;
 import com.jiaodian.jiaodian.dto.RegisterRequest;
 import com.jiaodian.jiaodian.entity.User;
+import com.jiaodian.jiaodian.mapper.ProducePurchaseMapper;
+import com.jiaodian.jiaodian.mapper.ReliefFundMapper;
 import com.jiaodian.jiaodian.mapper.RentalMapper;
 import com.jiaodian.jiaodian.mapper.ReservationMapper;
 import com.jiaodian.jiaodian.mapper.UserMapper;
@@ -34,6 +36,10 @@ class UserServiceTest {
     private ReservationMapper reservationMapper;
     @Mock
     private RentalMapper rentalMapper;
+    @Mock
+    private ProducePurchaseMapper producePurchaseMapper;
+    @Mock
+    private ReliefFundMapper reliefFundMapper;
 
     @InjectMocks
     private UserService userService;
@@ -85,6 +91,8 @@ class UserServiceTest {
         when(userMapper.selectById(2L)).thenReturn(farmer);
         when(reservationMapper.selectCount(any(QueryWrapper.class))).thenReturn(0L);
         when(rentalMapper.selectCount(any(QueryWrapper.class))).thenReturn(0L);
+        when(producePurchaseMapper.selectCount(any(QueryWrapper.class))).thenReturn(0L);
+        when(reliefFundMapper.selectCount(any(QueryWrapper.class))).thenReturn(0L);
         when(userMapper.deleteById(2L)).thenReturn(1);
 
         assertEquals(1, userService.delete(1L, 2L));

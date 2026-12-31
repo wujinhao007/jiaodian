@@ -12,7 +12,7 @@ const props = defineProps({
   },
   eyebrow: {
     type: String,
-    default: '椒点 · 农业合作社服务平台'
+    default: '纳雍县八零版种养殖农民专业合作社'
   }
 })
 

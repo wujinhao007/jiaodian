@@ -19,4 +19,7 @@ public class GalleryPhotoRequest {
 
     @Size(max = 500, message = "图片说明不能超过 500 个字符")
     private String description;
+
+    @Size(max = 255, message = "视频地址不能超过 255 个字符")
+    private String video;
 }

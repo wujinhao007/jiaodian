@@ -95,7 +95,7 @@ onMounted(loadNews)
     <HeroCarousel
       :slides="carouselSlides"
       label="新闻通知推荐"
-      eyebrow="椒点 · 新闻通知"
+      eyebrow="纳雍县八零版种养殖农民专业合作社"
     />
 
     <div class="home-service-strip" aria-label="新闻通知导航">

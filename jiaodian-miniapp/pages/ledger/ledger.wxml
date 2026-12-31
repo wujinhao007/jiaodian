@@ -1,0 +1,41 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="empty">正在加载账单…</view>
+
+  <block wx:else>
+    <view class="summary-card">
+      <view class="summary-row">
+        <text class="summary-label">收入</text>
+        <text class="summary-income">¥{{totalIncome}}</text>
+      </view>
+      <view class="summary-row">
+        <text class="summary-label">支出</text>
+        <text class="summary-expense">¥{{totalExpense}}</text>
+      </view>
+      <text class="summary-hint">只算合作社审核通过的</text>
+    </view>
+
+    <button class="btn btn-primary ledger-add" bindtap="goAdd">＋ 记一笔收入</button>
+
+    <text class="section-title ledger-title">明细</text>
+
+    <view wx:if="{{entries.length === 0}}" class="empty ledger-empty">还没有记账，点上面按钮记一笔吧</view>
+
+    <view wx:for="{{entries}}" wx:key="entryKey" class="entry-card">
+      <text class="entry-amount {{item.isPurchase ? 'amount-income' : 'amount-expense'}}">{{item.amountText}}</text>
+
+      <view class="entry-main">
+        <text class="entry-title">{{item.title}}</text>
+        <text class="entry-meta">{{item.quantityText}}</text>
+        <text class="entry-meta">{{item.dateText}}</text>
+        <text wx:if="{{item.statusText}}" class="entry-status {{item.statusClass}}">{{item.statusText}}</text>
+        <text wx:if="{{item.note}}" class="entry-note">{{item.note}}</text>
+        <button
+          wx:if="{{item.isPurchase}}"
+          class="entry-delete"
+          data-id="{{item.id}}"
+          catchtap="onDelete"
+        >删除</button>
+      </view>
+    </view>
+  </block>
+</view>

@@ -23,6 +23,8 @@ public class Notification {
     private String category;
     /** 通知关联链接，可为空。 */
     private String link;
+    /** 通知附带的视频地址，可为空。 */
+    private String video;
     /** 通知创建时间，对应 create_time 列。 */
     private Date createTime;
 }

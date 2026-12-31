@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="greeting">{{greeting}}</view>
+  <view class="greeting-sub">今天也一起把地种好</view>
+
+  <view class="quick-list">
+    <view class="quick-card" bindtap="goProduct">
+      <text class="quick-icon">🛒</text>
+      <view class="quick-copy">
+        <text class="quick-title">买农资</text>
+        <text class="quick-desc">查看农资目录，提交预定</text>
+      </view>
+      <text class="quick-arrow">›</text>
+    </view>
+
+    <view class="quick-card" bindtap="goReservation">
+      <text class="quick-icon">📋</text>
+      <view class="quick-copy">
+        <text class="quick-title">我的预定</text>
+        <text class="quick-desc">查看预定进度与审核结果</text>
+      </view>
+      <text class="quick-arrow">›</text>
+    </view>
+
+    <view class="quick-card" bindtap="goNoticeList">
+      <text class="quick-icon">🔔</text>
+      <view class="quick-copy">
+        <text class="quick-title">看通知</text>
+        <text class="quick-desc">全部合作社通知都在这里</text>
+      </view>
+      <text class="quick-arrow">›</text>
+    </view>
+
+    <view class="quick-card" bindtap="goLedger">
+      <text class="quick-icon">💰</text>
+      <view class="quick-copy">
+        <text class="quick-title">记账本</text>
+        <text class="quick-desc">记一记卖了多少钱</text>
+      </view>
+      <text class="quick-arrow">›</text>
+    </view>
+  </view>
+
+  <text class="section-title">最新通知</text>
+
+  <view wx:if="{{notices.length === 0}}" class="empty">暂无通知</view>
+  <view
+    wx:for="{{notices}}"
+    wx:key="id"
+    class="notice-item"
+    data-index="{{index}}"
+    bindtap="openNotice"
+  >
+    <text class="notice-title">{{item.title}}</text>
+    <text class="notice-date">{{item.dateText}}</text>
+  </view>
+</view>

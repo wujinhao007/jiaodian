@@ -1,0 +1,36 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="empty">正在加载预定记录…</view>
+
+  <view wx:elif="{{list.length === 0}}" class="empty-state">
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">还没有预定，去“农资”里选一个吧</text>
+    <button class="btn btn-primary empty-button" bindtap="goProduct">去农资看看</button>
+  </view>
+
+  <view wx:else>
+    <view wx:for="{{list}}" wx:key="id" class="reservation-card">
+      <view class="reservation-thumb">
+        <image
+          wx:if="{{item.imageUrl}}"
+          class="reservation-thumb-img"
+          src="{{item.imageUrl}}"
+          mode="aspectFill"
+          data-index="{{index}}"
+          binderror="onImageError"
+        />
+        <text wx:else class="reservation-thumb-placeholder">📦</text>
+      </view>
+
+
+      <view class="reservation-info">
+        <view class="reservation-top">
+          <text class="reservation-name">{{item.productName}}</text>
+          <text class="reservation-quantity">x{{item.quantity}}</text>
+        </view>
+        <text class="reservation-status {{item.statusClass}}">{{item.statusText}}</text>
+        <text wx:if="{{item.reviewComment}}" class="reservation-comment">合作社说：{{item.reviewComment}}</text>
+        <text class="reservation-date">{{item.dateText}}</text>
+      </view>
+    </view>
+  </view>
+</view>

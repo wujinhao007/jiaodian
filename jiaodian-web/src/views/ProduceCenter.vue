@@ -59,7 +59,7 @@ onMounted(loadCategories)
     <HeroCarousel
       :slides="carouselSlides"
       label="产品中心推荐"
-      eyebrow="椒点 · 产品中心"
+      eyebrow="纳雍县八零版种养殖农民专业合作社"
     />
 
     <div class="home-service-strip" aria-label="产品中心导航">

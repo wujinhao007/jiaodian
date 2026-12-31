@@ -1,0 +1,124 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 120rpx;
+  padding: 0 20rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  line-height: 1;
+}
+
+.empty-text {
+  margin: 32rpx 0 48rpx;
+  color: #333333;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.empty-button {
+  width: 100%;
+}
+
+.reservation-card {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 24rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background-color: #ffffff;
+}
+
+.reservation-thumb {
+  display: flex;
+  width: 120rpx;
+  height: 120rpx;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12rpx;
+  background-color: #eef3ea;
+}
+
+.reservation-thumb-img {
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.reservation-thumb-placeholder {
+  font-size: 60rpx;
+  line-height: 1;
+}
+
+.reservation-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-left: 24rpx;
+}
+
+.reservation-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.reservation-name {
+  flex: 1;
+  margin-right: 16rpx;
+  color: #1f3b2b;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.reservation-quantity {
+  flex: 0 0 auto;
+  color: #555555;
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+/* 状态大字标签：不同审核结果使用不同底色 */
+.reservation-status {
+  align-self: flex-start;
+  margin-top: 10rpx;
+  padding: 4rpx 20rpx;
+  border-radius: 10rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.status-pending {
+  color: #8a5a00;
+  background-color: #fff4d6;
+}
+
+.status-approved {
+  color: #245c39;
+  background-color: #e3f2e6;
+}
+
+.status-rejected {
+  color: #b3261e;
+  background-color: #fce4e4;
+}
+
+.reservation-comment {
+  margin-top: 10rpx;
+  color: #555555;
+  font-size: 36rpx;
+  line-height: 1.6;
+}
+
+.reservation-date {
+  margin-top: 10rpx;
+  color: #555555;
+  font-size: 36rpx;
+}

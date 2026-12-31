@@ -25,6 +25,8 @@ public class NotificationService {
     private UserMapper userMapper;
     @Autowired
     private ImageStorageService imageStorageService;
+    @Autowired
+    private VideoStorageService videoStorageService;
 
     /**
      * 发布分类新闻；管理员验证通过后将请求字段和当前时间写入 notifications 表。
@@ -42,6 +44,7 @@ public class NotificationService {
         notification.setContent(req.getContent());
         notification.setCategory(category);
         notification.setLink(req.getLink());
+        notification.setVideo(trimToNull(req.getVideo()));
         notification.setCreateTime(new Date());
         notificationMapper.insert(notification);
         return notification;
@@ -58,6 +61,7 @@ public class NotificationService {
         notification.setContent(req.getContent());
         notification.setCategory(normalizeCategory(req.getCategory()));
         notification.setLink(req.getLink());
+        notification.setVideo(trimToNull(req.getVideo()));
         notificationMapper.updateById(notification);
         return notification;
     }
@@ -91,6 +95,25 @@ public class NotificationService {
     public String uploadImage(Long userId, MultipartFile image) {
         requireAdmin(userId);
         return imageStorageService.storeNewsImage(image);
+    }
+
+    /**
+     * 上传新闻视频，供管理员在发布或编辑通知时附加。
+     *
+     * @param userId 当前登录管理员 ID
+     * @param video 上传的视频文件
+     * @return 视频的站内访问地址
+     */
+    public String uploadVideo(Long userId, MultipartFile video) {
+        requireAdmin(userId);
+        return videoStorageService.storeVideo(video);
+    }
+
+    private String trimToNull(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return value.trim();
     }
 
     private String normalizeCategory(String category) {

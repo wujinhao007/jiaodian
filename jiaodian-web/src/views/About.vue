@@ -3,11 +3,13 @@ import { onMounted, ref } from 'vue'
 import axios from 'axios'
 import HeroCarousel from '../components/HeroCarousel.vue'
 import SiteFooter from '../components/SiteFooter.vue'
+import ImageLightbox from '../components/ImageLightbox.vue'
 import { safeResourceUrl } from '../utils/richContent'
 
 const galleryItems = ref([])
 const galleryLoading = ref(true)
 const galleryError = ref('')
+const activeGalleryImage = ref(null)
 
 const carouselSlides = [
   {
@@ -16,7 +18,7 @@ const carouselSlides = [
     imagePosition: 'center 20%',
     alt: '合作社辣椒种植田间景象',
     title: '扎根田间的合作社',
-    description: '从种植到服务，椒点把合作社的日常农事搬到线上，让农户少跑一趟、多一份清楚。',
+    description: '从种植到服务，合作社把日常农事搬到线上，让农户少跑一趟、多一份清楚。',
     buttonText: '了解合作社',
     href: '#about'
   },
@@ -57,6 +59,20 @@ async function loadGallery() {
 }
 
 onMounted(loadGallery)
+
+/**
+ * 打开图集大图预览。
+ * @param {object} image 图集记录
+ */
+function openGallery(image) {
+  activeGalleryImage.value = {
+    src: safeResourceUrl(image.image) || '/images/home-banner-1.png',
+    alt: image.title,
+    title: image.title,
+    description: image.description,
+    video: safeResourceUrl(image.video) || ''
+  }
+}
 </script>
 
 <template>
@@ -64,7 +80,7 @@ onMounted(loadGallery)
     <HeroCarousel
       :slides="carouselSlides"
       label="关于我们推荐"
-      eyebrow="椒点 · 关于我们"
+      eyebrow="纳雍县八零版种养殖农民专业合作社"
     />
 
     <div class="home-service-strip" aria-label="关于我们导航">
@@ -88,7 +104,7 @@ onMounted(loadGallery)
         <p class="home-section-kicker">ABOUT JIAODIAN</p>
         <h2>让信息走近农户<br />让服务连接田间</h2>
         <p>
-          椒点平台围绕合作社日常服务建设，支持农资目录查询、农具租借申请与合作社通知、行业新闻浏览。
+          纳雍县八零版种养殖农民专业合作社围绕合作社日常服务建设，支持农资目录查询、农具租借申请与合作社通知、行业新闻浏览。
           登录后，农户可以提交申请、查看办理状态；管理员可以在线审核并维护服务信息。
         </p>
         <p>
@@ -115,6 +131,12 @@ onMounted(loadGallery)
             loading="lazy"
             decoding="async"
           />
+          <button
+            class="home-gallery-open"
+            type="button"
+            :aria-label="`放大查看：${image.title}`"
+            @click="openGallery(image)"
+          ></button>
           <figcaption>
             <strong>{{ image.title }}</strong>
             <span v-if="image.description">{{ image.description }}</span>
@@ -122,6 +144,7 @@ onMounted(loadGallery)
         </figure>
       </div>
       <p v-else class="home-feedback">图集内容正在整理中，敬请期待。</p>
+      <ImageLightbox :image="activeGalleryImage" @close="activeGalleryImage = null" />
     </section>
 
     <section id="contact" class="home-contact-section" aria-labelledby="about-contact-title">
@@ -129,8 +152,11 @@ onMounted(loadGallery)
         <div>
           <p class="home-section-kicker">CONTACT THE COOPERATIVE</p>
           <h2 id="about-contact-title">联系我们</h2>
-          <p>办理农资预定、农具租借或咨询产品信息，请查看合作社最新通知，或直接进入业务办理页面。</p>
-          <small>联系电话及办公地址以合作社最新公布的信息为准。</small>
+          <p>办理农资预定、农具租借或咨询产品信息，可电话或邮箱联系我们，也可直接进入业务办理页面。</p>
+          <ul class="home-contact-info">
+            <li><b>电话</b><a href="tel:8386298684">8386298684</a></li>
+            <li><b>邮箱</b><a href="mailto:2427825939@qq.com">2427825939@qq.com</a></li>
+          </ul>
         </div>
         <div class="home-contact-actions">
           <router-link to="/news/company">查看合作社通知 <span>→</span></router-link>

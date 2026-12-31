@@ -27,4 +27,6 @@ public class Tool {
     private String description;
     /** 可租借库存。 */
     private Integer stock;
+    /** 库存预警阈值，库存低于该值时进入预警列表。 */
+    private Integer stockWarning;
 }

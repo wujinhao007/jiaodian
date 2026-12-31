@@ -1,5 +1,7 @@
 package com.jiaodian.jiaodian.entity;
 
+import java.util.Date;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -30,4 +32,6 @@ public class User {
     private String address;
     /** 所属负责人或组长信息。 */
     private String leader;
+    /** 注册时间；早期账号可能为空。 */
+    private Date createTime;
 }

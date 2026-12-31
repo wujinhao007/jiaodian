@@ -9,10 +9,13 @@ const loadError = ref('')
 const editingId = ref(null)
 const isSaving = ref(false)
 const isUploadingImage = ref(false)
+const isUploadingVideo = ref(false)
 const createImageInput = ref(null)
 const editImageInput = ref(null)
-const createForm = reactive({ title: '', image: '', description: '' })
-const editForm = reactive({ title: '', image: '', description: '' })
+const createVideoInput = ref(null)
+const editVideoInput = ref(null)
+const createForm = reactive({ title: '', image: '', description: '', video: '' })
+const editForm = reactive({ title: '', image: '', description: '', video: '' })
 
 async function loadPhotos() {
   loading.value = true
@@ -37,6 +40,44 @@ function openImagePicker(target) {
 
 function setEditImageInput(element) {
   editImageInput.value = element
+}
+
+function openVideoPicker(target) {
+  const input = target === 'create' ? createVideoInput.value : editVideoInput.value
+  input?.click()
+}
+
+/**
+ * 上传图集视频并写入对应表单。
+ * @param {Event} event 文件选择事件
+ * @param {'create'|'edit'} target 目标表单
+ */
+async function uploadVideo(event, target) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  if (file.size > 50 * 1024 * 1024) {
+    alert('视频不能超过 50 MB')
+    event.target.value = ''
+    return
+  }
+
+  isUploadingVideo.value = true
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await axios.post('/api/gallery-photos/videos', formData, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    })
+    const videoUrl = safeResourceUrl(response.data.data)
+    if (!videoUrl) throw new Error('视频上传接口返回了无效地址')
+    const form = target === 'create' ? createForm : editForm
+    form.video = videoUrl
+  } catch (error) {
+    alert(error.response?.data?.message || error.message || '视频上传失败')
+  } finally {
+    isUploadingVideo.value = false
+    event.target.value = ''
+  }
 }
 
 async function uploadImage(event, target) {
@@ -80,7 +121,8 @@ function createRequest(form, imageUrl) {
   return {
     title: form.title.trim(),
     image: imageUrl,
-    description: form.description.trim()
+    description: form.description.trim(),
+    video: form.video.trim() || null
   }
 }
 
@@ -99,7 +141,7 @@ async function createPhoto() {
       throw new Error('新增图集接口未返回照片记录')
     }
     photos.value = [response.data.data, ...photos.value]
-    Object.assign(createForm, { title: '', image: '', description: '' })
+    Object.assign(createForm, { title: '', image: '', description: '', video: '' })
     alert('图集照片已添加')
   } catch (error) {
     alert(error.response?.data?.message || error.message || '添加图集照片失败')
@@ -113,13 +155,14 @@ function startEdit(photo) {
   Object.assign(editForm, {
     title: photo.title,
     image: photo.image,
-    description: photo.description || ''
+    description: photo.description || '',
+    video: photo.video || ''
   })
 }
 
 function cancelEdit() {
   editingId.value = null
-  Object.assign(editForm, { title: '', image: '', description: '' })
+  Object.assign(editForm, { title: '', image: '', description: '', video: '' })
 }
 
 async function savePhoto(id) {
@@ -214,8 +257,40 @@ onMounted(loadPhotos)
           class="gallery-image-preview"
         />
       </label>
+      <label>
+        视频（可选）
+        <span class="gallery-image-hint">支持 MP4/WebM，最大 50 MB。</span>
+        <div class="gallery-image-actions">
+          <input
+            v-model="createForm.video"
+            type="text"
+            maxlength="255"
+            placeholder="视频链接（http(s) 或站内路径）"
+          />
+          <button
+            type="button"
+            class="gallery-secondary-button"
+            :disabled="isUploadingVideo || isSaving"
+            @click="openVideoPicker('create')"
+          >{{ isUploadingVideo ? '上传中…' : '本地上传视频' }}</button>
+          <input
+            ref="createVideoInput"
+            class="gallery-file-input"
+            type="file"
+            accept="video/mp4,video/webm"
+            aria-label="选择图集视频"
+            @change="uploadVideo($event, 'create')"
+          />
+        </div>
+        <video
+          v-if="safeResourceUrl(createForm.video)"
+          :src="safeResourceUrl(createForm.video)"
+          controls
+          class="gallery-video-preview"
+        ></video>
+      </label>
       <div class="gallery-form-actions">
-        <button type="submit" :disabled="isSaving || isUploadingImage">
+        <button type="submit" :disabled="isSaving || isUploadingImage || isUploadingVideo">
           {{ isSaving ? '保存中…' : '添加到图集' }}
         </button>
       </div>
@@ -272,11 +347,38 @@ onMounted(loadPhotos)
                 class="gallery-image-preview"
               />
             </label>
+            <label>
+              视频（可选）
+              <span class="gallery-image-hint">可粘贴新链接或重新上传本地视频。</span>
+              <div class="gallery-image-actions">
+                <input v-model="editForm.video" type="text" maxlength="255" placeholder="视频链接" />
+                <button
+                  type="button"
+                  class="gallery-secondary-button"
+                  :disabled="isUploadingVideo || isSaving"
+                  @click="openVideoPicker('edit')"
+                >{{ isUploadingVideo ? '上传中…' : '本地上传视频' }}</button>
+                <input
+                  ref="editVideoInput"
+                  class="gallery-file-input"
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  aria-label="选择替换后的图集视频"
+                  @change="uploadVideo($event, 'edit')"
+                />
+              </div>
+              <video
+                v-if="safeResourceUrl(editForm.video)"
+                :src="safeResourceUrl(editForm.video)"
+                controls
+                class="gallery-video-preview"
+              ></video>
+            </label>
             <div class="gallery-card-actions">
-              <button type="submit" :disabled="isSaving || isUploadingImage">
+              <button type="submit" :disabled="isSaving || isUploadingImage || isUploadingVideo">
                 {{ isSaving ? '保存中…' : '保存修改' }}
               </button>
-              <button type="button" class="gallery-secondary-button" :disabled="isSaving || isUploadingImage" @click="cancelEdit">
+              <button type="button" class="gallery-secondary-button" :disabled="isSaving || isUploadingImage || isUploadingVideo" @click="cancelEdit">
                 取消
               </button>
             </div>
@@ -290,9 +392,15 @@ onMounted(loadPhotos)
             <div class="gallery-photo-copy">
               <h3>{{ photo.title }}</h3>
               <p>{{ photo.description || '暂无图片说明' }}</p>
+              <video
+                v-if="safeResourceUrl(photo.video)"
+                :src="safeResourceUrl(photo.video)"
+                controls
+                class="gallery-video-preview"
+              ></video>
               <div class="gallery-card-actions">
-                <button type="button" :disabled="isUploadingImage" @click="startEdit(photo)">编辑</button>
-                <button type="button" class="button-danger" :disabled="isUploadingImage" @click="deletePhoto(photo)">删除</button>
+                <button type="button" :disabled="isUploadingImage || isUploadingVideo" @click="startEdit(photo)">编辑</button>
+                <button type="button" class="button-danger" :disabled="isUploadingImage || isUploadingVideo" @click="deletePhoto(photo)">删除</button>
               </div>
             </div>
           </template>
@@ -403,6 +511,13 @@ onMounted(loadPhotos)
   max-height: 220px;
   border-radius: 10px;
   object-fit: cover;
+}
+
+.gallery-video-preview {
+  width: 100%;
+  max-height: 260px;
+  border-radius: 10px;
+  background: #0b1a10;
 }
 
 .gallery-form-actions {

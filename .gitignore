@@ -6,3 +6,7 @@ images/
 
 # 编辑器本地配置
 .vscode/
+
+# 微信开发者工具私有配置与误建在仓库根目录的工程文件
+project.private.config.json
+/project.config.json

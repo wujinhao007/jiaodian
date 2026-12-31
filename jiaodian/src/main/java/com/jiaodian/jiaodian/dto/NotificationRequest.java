@@ -2,6 +2,7 @@ package com.jiaodian.jiaodian.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
@@ -21,4 +22,7 @@ public class NotificationRequest {
     private String category;
     /** 可选的相关页面或外部资源链接。 */
     private String link;
+    /** 可选的视频地址，仅允许站内上传或 http(s) 地址。 */
+    @Size(max = 255, message = "视频地址不能超过 255 个字符")
+    private String video;
 }

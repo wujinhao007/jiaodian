@@ -6,7 +6,7 @@
 
 <template>
   <footer class="home-footer">
-    <router-link to="/" class="home-footer-brand"><span>椒</span><b>椒点</b></router-link>
+    <router-link to="/" class="home-footer-brand"><span>八零</span><b>纳雍县八零版种养殖农民专业合作社</b></router-link>
     <p>扎根田间 · 服务每一份耕耘</p>
     <nav aria-label="页脚导航">
       <router-link to="/news">新闻通知</router-link>

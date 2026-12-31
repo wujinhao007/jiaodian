@@ -1,0 +1,64 @@
+<view class="page">
+  <view class="card">
+    <text class="field-label">卖的是什么</text>
+    <input
+      class="field-input"
+      value="{{cropName}}"
+      placeholder="比如：小米辣"
+      placeholder-class="field-placeholder"
+      bindinput="onNameInput"
+    />
+
+    <text class="field-label">卖了多少</text>
+    <input
+      class="field-input"
+      type="digit"
+      value="{{quantity}}"
+      placeholder="100"
+      placeholder-class="field-placeholder"
+      bindinput="onQuantityInput"
+    />
+
+    <text class="field-label">单位</text>
+    <input
+      class="field-input"
+      value="{{unit}}"
+      placeholder="千克"
+      placeholder-class="field-placeholder"
+      bindinput="onUnitInput"
+    />
+
+    <text class="field-label">卖了多少钱</text>
+    <input
+      class="field-input"
+      type="digit"
+      value="{{amount}}"
+      placeholder="300"
+      placeholder-class="field-placeholder"
+      bindinput="onAmountInput"
+    />
+
+    <text class="field-label">哪天卖的</text>
+    <picker mode="date" value="{{purchaseDate}}" bindchange="onDateChange">
+      <view class="field-picker">{{dateDisplay}}</view>
+    </picker>
+
+    <text class="field-label">备注</text>
+    <textarea
+      class="field-textarea"
+      value="{{remark}}"
+      placeholder="比如：合作社上门收购"
+      placeholder-class="field-placeholder"
+      maxlength="200"
+      bindinput="onRemarkInput"
+    />
+  </view>
+
+  <text wx:if="{{errorText}}" class="add-error">{{errorText}}</text>
+
+  <button
+    class="btn btn-primary add-save"
+    disabled="{{saving}}"
+    bindtap="onSave"
+  >{{saving ? '保存中…' : '保存'}}</button>
+</view>

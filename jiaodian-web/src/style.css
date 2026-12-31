@@ -98,8 +98,10 @@ body {
 }
 
 .brand-copy strong {
-  font-size: 17px;
-  letter-spacing: 0.02em;
+  max-width: 250px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
 }
 
 .brand-copy small {
@@ -1129,6 +1131,21 @@ a:hover {
   transform: scale(1.04);
 }
 
+.home-gallery-open {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.home-gallery-open:focus-visible {
+  outline: 3px solid #c7dc86;
+  outline-offset: -3px;
+}
+
 .home-gallery-card figcaption {
   position: absolute;
   z-index: 1;
@@ -1248,6 +1265,38 @@ a:hover {
   font-size: 12px;
 }
 
+.home-contact-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-contact-info li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #4c6453;
+  font-size: 14px;
+}
+
+.home-contact-info b {
+  color: #315f3f;
+  font-size: 13px;
+}
+
+.home-contact-info a {
+  color: #2f5b3c;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-contact-info a:hover {
+  text-decoration: underline;
+}
+
 .home-contact-actions {
   display: grid;
   gap: 10px;
@@ -1289,18 +1338,22 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  max-width: 420px;
   color: #fff !important;
-  font-size: 17px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .home-footer-brand span {
   display: grid;
   width: 34px;
   height: 34px;
+  flex: 0 0 auto;
   place-items: center;
   border-radius: 50% 50% 50% 10px;
   color: #31583a;
   background: #d8e7ae;
+  font-size: 12px;
 }
 
 .home-footer > p {
@@ -2376,7 +2429,8 @@ button:disabled {
   }
 
   .brand-copy strong {
-    font-size: 16px;
+    max-width: 190px;
+    font-size: 12px;
   }
 
   .brand-copy small {

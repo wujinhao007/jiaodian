@@ -50,10 +50,10 @@ async function handleLogin() {
   <section class="login-page">
     <router-link to="/" class="login-back">← 返回平台首页</router-link>
     <div class="login-card">
-      <router-link to="/" class="login-brand" aria-label="椒点首页">
-        <img class="login-brand-logo" src="/images/logo.png" alt="椒点品牌标志" />
+      <router-link to="/" class="login-brand" aria-label="纳雍县八零版种养殖农民专业合作社首页">
+        <img class="login-brand-logo" src="/images/logo.png" alt="纳雍县八零版种养殖农民专业合作社标志" />
         <span class="brand-copy">
-          <strong>椒点</strong>
+          <strong>纳雍县八零版种养殖农民专业合作社</strong>
           <small>农业合作社服务平台</small>
         </span>
       </router-link>

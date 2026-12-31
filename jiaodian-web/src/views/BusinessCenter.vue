@@ -104,7 +104,7 @@ onMounted(() => {
     <HeroCarousel
       :slides="carouselSlides"
       label="业务办理推荐"
-      eyebrow="椒点 · 业务办理"
+      eyebrow="纳雍县八零版种养殖农民专业合作社"
     />
 
     <div class="home-service-strip" aria-label="业务办理导航">

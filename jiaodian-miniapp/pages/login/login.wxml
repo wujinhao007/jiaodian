@@ -1,0 +1,33 @@
+<view class="login-page">
+  <view class="login-head">
+    <text class="login-title">纳雍县八零版种养殖农民专业合作社</text>
+    <text class="login-subtitle">农业合作社服务平台</text>
+  </view>
+
+  <view class="login-card">
+    <input
+      class="login-input"
+      type="text"
+      placeholder="请输入用户名"
+      placeholder-class="login-placeholder"
+      value="{{username}}"
+      bindinput="onUsernameInput"
+    />
+    <input
+      class="login-input"
+      password
+      placeholder="请输入密码"
+      placeholder-class="login-placeholder"
+      value="{{password}}"
+      bindinput="onPasswordInput"
+    />
+
+    <text wx:if="{{errorText}}" class="login-error">{{errorText}}</text>
+
+    <button class="btn btn-primary login-button" disabled="{{loading}}" bindtap="onLogin">
+      {{loading ? '登录中…' : '登录'}}
+    </button>
+  </view>
+
+  <text class="login-tip">没有账号？找合作社管理员开通</text>
+</view>

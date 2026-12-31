@@ -1,0 +1,48 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/index/index",
+    "pages/product/list",
+    "pages/product/detail",
+    "pages/product/reserve",
+    "pages/reservation/list",
+    "pages/mine/mine",
+    "pages/mine/edit",
+    "pages/ledger/ledger",
+    "pages/ledger/add",
+    "pages/notice/list",
+    "pages/notice/detail"
+  ],
+  "window": {
+    "navigationBarTitleText": "纳雍县八零版种养殖农民专业合作社",
+    "navigationBarBackgroundColor": "#245c39",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f8faf5"
+  },
+  "tabBar": {
+    "color": "#6B7280",
+    "selectedColor": "#245c39",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/product/list",
+        "text": "农资"
+      },
+      {
+        "pagePath": "pages/reservation/list",
+        "text": "我的预定"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

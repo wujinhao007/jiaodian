@@ -1,0 +1,15 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="empty">正在加载通知…</view>
+  <view wx:elif="{{notices.length === 0}}" class="empty">暂无通知</view>
+
+  <view
+    wx:for="{{notices}}"
+    wx:key="id"
+    class="notice-card"
+    data-index="{{index}}"
+    bindtap="openNotice"
+  >
+    <text class="notice-card-title">{{item.title}}</text>
+    <text class="notice-card-date">{{item.dateText}}</text>
+  </view>
+</view>

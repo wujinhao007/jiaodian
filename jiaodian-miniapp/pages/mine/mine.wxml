@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="mine-head">
+    <text class="mine-avatar">👤</text>
+    <text class="mine-name">{{name || '农户'}}</text>
+  </view>
+
+  <view class="card mine-card">
+    <view class="mine-row">
+      <text class="mine-label">姓名</text>
+      <text class="mine-value {{name ? '' : 'mine-empty'}}">{{name || '没填写'}}</text>
+    </view>
+    <view class="mine-row">
+      <text class="mine-label">电话</text>
+      <text class="mine-value {{phone ? '' : 'mine-empty'}}">{{phone || '没填写'}}</text>
+    </view>
+    <view class="mine-row">
+      <text class="mine-label">地址</text>
+      <text class="mine-value {{address ? '' : 'mine-empty'}}">{{address || '没填写'}}</text>
+    </view>
+  </view>
+
+  <button class="btn btn-primary mine-button" bindtap="goEdit">修改我的信息</button>
+  <button class="btn mine-logout" bindtap="onLogout">退出登录</button>
+</view>

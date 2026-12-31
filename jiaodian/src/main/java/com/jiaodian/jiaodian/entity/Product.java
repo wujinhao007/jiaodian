@@ -27,6 +27,8 @@ public class Product {
     private BigDecimal price;
     /** 可预定库存。 */
     private Integer stock;
+    /** 库存预警阈值，库存低于该值时进入预警列表。 */
+    private Integer stockWarning;
     /** 农资说明。 */
     private String description;
 }

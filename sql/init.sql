@@ -1,5 +1,5 @@
 -- ============================================
--- 椒点 —— 农业合作社线上平台 数据库初始化脚本
+-- 纳雍县八零版种养殖农民专业合作社 —— 农业合作社线上平台 数据库初始化脚本
 -- 执行方式：mysql -u root -p < init.sql
 -- 已存在的旧数据库升级时，请按 README.md 中列出的顺序执行 sql/migrations/。
 -- ============================================
@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
     name     VARCHAR(50) DEFAULT NULL,        -- 姓名（注册后可在个人资料中补充）
     phone    VARCHAR(20),
     address  VARCHAR(255),
-    leader   VARCHAR(50)
+    leader   VARCHAR(50),
+    create_time DATETIME DEFAULT NULL         -- 注册时间，用于统计新增农户
 );
 
 -- 2. 农资表（商品）
@@ -28,7 +29,8 @@ CREATE TABLE IF NOT EXISTS products (
     unit        VARCHAR(10) NOT NULL,
     price       DECIMAL(10,2) NOT NULL,
     description TEXT,
-    stock       INT NOT NULL DEFAULT 0         -- 可预定库存
+    stock         INT NOT NULL DEFAULT 0,      -- 可预定库存
+    stock_warning INT NOT NULL DEFAULT 100     -- 库存预警阈值
 );
 
 -- 2.1 产品中心品类
@@ -56,7 +58,8 @@ CREATE TABLE IF NOT EXISTS gallery_photos (
     id          BIGINT PRIMARY KEY AUTO_INCREMENT,
     title       VARCHAR(100) NOT NULL,
     image       VARCHAR(255) NOT NULL,
-    description VARCHAR(500) NOT NULL DEFAULT ''
+    description VARCHAR(500) NOT NULL DEFAULT '',
+    video       VARCHAR(255) DEFAULT NULL
 );
 
 -- 3. 农资预定单表
@@ -84,7 +87,8 @@ CREATE TABLE IF NOT EXISTS tools (
     unit        VARCHAR(10) NOT NULL,
     price       DECIMAL(10,2) NOT NULL,       -- 租金
     description TEXT,
-    stock       INT NOT NULL DEFAULT 0         -- 剩余数量
+    stock         INT NOT NULL DEFAULT 0,      -- 剩余数量
+    stock_warning INT NOT NULL DEFAULT 5       -- 库存预警阈值
 );
 
 -- 5. 农具租借单表
@@ -113,6 +117,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     content     TEXT NOT NULL,
     category    VARCHAR(20) NOT NULL DEFAULT 'COMPANY',
     link        VARCHAR(255),
+    video       VARCHAR(255) DEFAULT NULL,
     create_time DATETIME NOT NULL
 );
 
@@ -158,6 +163,40 @@ CREATE TABLE IF NOT EXISTS memos (
     create_time DATETIME NOT NULL,
     update_time DATETIME NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 11. 农产品收购表（合作社向农户收购的流水，农户收入与合作社支出的数据来源）
+CREATE TABLE IF NOT EXISTS produce_purchase (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id       INT NOT NULL,                          -- 关联农户 users.id
+    variety_name  VARCHAR(64) NOT NULL,                  -- 农产品品种名称
+    weight        DECIMAL(10,2) NOT NULL,                -- 收购重量（公斤）
+    unit_price    DECIMAL(10,2) NOT NULL,                -- 单价（元/公斤）
+    total_amount  DECIMAL(10,2) NOT NULL,                -- 收购总金额
+    purchase_time DATETIME NOT NULL,                     -- 收购发生时间
+    operator      VARCHAR(32) DEFAULT NULL,              -- 经办人
+    remark        VARCHAR(255) DEFAULT NULL,             -- 备注
+    create_time   DATETIME NOT NULL,
+    update_time   DATETIME NOT NULL,
+    KEY idx_produce_purchase_user (user_id),
+    KEY idx_produce_purchase_time (purchase_time),
+    CONSTRAINT fk_produce_purchase_user FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- 12. 救助金发放表（向农户发放救助金的流水，计入合作社总支出）
+CREATE TABLE IF NOT EXISTS relief_fund (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id     INT NOT NULL,                            -- 关联农户 users.id
+    amount      DECIMAL(10,2) NOT NULL,                  -- 发放金额（元）
+    grant_time  DATETIME NOT NULL,                       -- 发放时间
+    reason      VARCHAR(128) DEFAULT NULL,               -- 发放原因
+    operator    VARCHAR(32) DEFAULT NULL,                -- 经办人
+    remark      VARCHAR(255) DEFAULT NULL,               -- 备注
+    create_time DATETIME NOT NULL,
+    update_time DATETIME NOT NULL,
+    KEY idx_relief_fund_user (user_id),
+    KEY idx_relief_fund_time (grant_time),
+    CONSTRAINT fk_relief_fund_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 -- ============ 测试数据 ============

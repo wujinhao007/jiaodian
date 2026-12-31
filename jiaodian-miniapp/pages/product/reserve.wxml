@@ -1,0 +1,37 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="empty">正在加载商品…</view>
+  <view wx:elif="{{!product}}" class="empty">商品不存在或已下架</view>
+
+  <block wx:else>
+    <view class="card">
+      <text class="reserve-name">{{product.name}}</text>
+      <text class="reserve-price">单价：{{product.priceText}}</text>
+      <text class="reserve-stock {{soldOut ? 'reserve-soldout' : ''}}">{{soldOut ? '已卖完' : product.stockText}}</text>
+
+      <view wx:if="{{!soldOut}}" class="stepper">
+        <view
+          class="stepper-button {{quantity <= 1 ? 'stepper-button-disabled' : ''}}"
+          bindtap="decrease"
+        >−</view>
+        <text class="stepper-value">{{quantity}}</text>
+        <view
+          class="stepper-button {{quantity >= product.stock ? 'stepper-button-disabled' : ''}}"
+          bindtap="increase"
+        >＋</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!soldOut}}" class="card reserve-total-card">
+      <text class="reserve-total-label">合计：</text>
+      <text class="reserve-total-value">{{totalText}}</text>
+    </view>
+
+    <text wx:if="{{errorText}}" class="reserve-error">{{errorText}}</text>
+
+    <button
+      class="btn btn-primary reserve-submit {{soldOut ? 'reserve-submit-disabled' : ''}}"
+      disabled="{{submitting || soldOut}}"
+      bindtap="onSubmit"
+    >{{soldOut ? '已卖完' : (submitting ? '提交中…' : '确认预定')}}</button>
+  </block>
+</view>

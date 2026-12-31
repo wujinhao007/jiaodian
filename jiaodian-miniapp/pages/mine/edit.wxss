@@ -1,0 +1,55 @@
+.field-label {
+  display: block;
+  margin-bottom: 12rpx;
+  color: #555555;
+  font-size: 36rpx;
+}
+
+.field-input {
+  height: 110rpx;
+  margin-bottom: 28rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid #dfe5da;
+  border-radius: 16rpx;
+  color: #333333;
+  font-size: 40rpx;
+  box-sizing: border-box;
+}
+
+.field-textarea {
+  width: 100%;
+  min-height: 200rpx;
+  margin-bottom: 8rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid #dfe5da;
+  border-radius: 16rpx;
+  color: #333333;
+  font-size: 40rpx;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.field-placeholder {
+  color: #777777;
+  font-size: 38rpx;
+}
+
+.edit-error {
+  display: block;
+  margin-top: 24rpx;
+  color: #c0392b;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.edit-save {
+  margin-top: 40rpx;
+}
+
+.edit-save[disabled] {
+  color: #ffffff;
+  background-color: #245c39;
+  opacity: 0.7;
+}

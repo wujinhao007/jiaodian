@@ -10,6 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.jiaodian.jiaodian.util.JwtUtil;
 import com.jiaodian.jiaodian.service.ImageStorageService;
+import com.jiaodian.jiaodian.service.VideoStorageService;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -17,6 +18,8 @@ public class WebConfig implements WebMvcConfigurer {
     private JwtUtil jwtUtil;
     @Autowired
     private ImageStorageService imageStorageService;
+    @Autowired
+    private VideoStorageService videoStorageService;
 
     /**
      * 注册 JWT 鉴权拦截器；公开目录 GET 与登录注册无需令牌，写操作仍需认证。
@@ -38,6 +41,9 @@ public class WebConfig implements WebMvcConfigurer {
                 .setCachePeriod(3600);
         registry.addResourceHandler("/uploads/catalog/**")
                 .addResourceLocations(directoryLocation(imageStorageService.getCatalogImageDirectory()))
+                .setCachePeriod(3600);
+        registry.addResourceHandler("/uploads/videos/**")
+                .addResourceLocations(directoryLocation(videoStorageService.getVideoDirectory()))
                 .setCachePeriod(3600);
     }
 

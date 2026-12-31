@@ -14,7 +14,14 @@ axios.interceptors.request.use((config) => {
 })
 
 axios.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // 后端在令牌剩余有效期不足 15 天时通过响应头下发新令牌，前端立即替换本地旧令牌。
+    const refreshedToken = response.headers?.['x-refreshed-token']
+    if (refreshedToken) {
+      localStorage.setItem('token', refreshedToken)
+    }
+    return response
+  },
   (error) => {
     const url = error.config?.url || ''
     const isAuthRequest = /\/auth\/(login|register)(?:\?|$)/.test(url)

@@ -8,6 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.jiaodian.jiaodian.common.BusinessException;
+import com.jiaodian.jiaodian.dto.AdminRentalRequest;
+import com.jiaodian.jiaodian.dto.AdminReservationRequest;
+import com.jiaodian.jiaodian.dto.RentalRequest;
+import com.jiaodian.jiaodian.dto.ReservationRequest;
+import com.jiaodian.jiaodian.entity.Rental;
+import com.jiaodian.jiaodian.entity.Reservation;
 import com.jiaodian.jiaodian.entity.User;
 import com.jiaodian.jiaodian.mapper.AdminManagementMapper;
 import com.jiaodian.jiaodian.mapper.RentalMapper;
@@ -27,6 +33,10 @@ public class AdminManagementService {
     private ReservationMapper reservationMapper;
     @Autowired
     private RentalMapper rentalMapper;
+    @Autowired
+    private ReservationService reservationService;
+    @Autowired
+    private RentalService rentalService;
 
     public List<User> listFarmers(Long userId) {
         requireAdmin(userId);
@@ -83,6 +93,51 @@ public class AdminManagementService {
         User user = userMapper.selectById(userId);
         if (user == null || !"ADMIN".equals(user.getRole())) {
             throw new BusinessException(403, "需要管理员权限");
+        }
+    }
+
+    /**
+     * 管理员为指定农户代下农资预定，库存占用与单价快照沿用农户自主预定的规则。
+     *
+     * @param userId 发起操作的管理员 ID
+     * @param req 农户、农资与数量
+     * @return 新建的预定记录
+     */
+    @Transactional
+    public Reservation createReservationForFarmer(Long userId, AdminReservationRequest req) {
+        requireAdmin(userId);
+        requireFarmer(req.getFarmerId());
+
+        ReservationRequest reservationRequest = new ReservationRequest();
+        reservationRequest.setProductId(req.getProductId());
+        reservationRequest.setQuantity(req.getQuantity());
+        return reservationService.create(req.getFarmerId(), reservationRequest);
+    }
+
+    /**
+     * 管理员为指定农户代下农具租借，租期校验与库存判断沿用农户自主租借的规则。
+     *
+     * @param userId 发起操作的管理员 ID
+     * @param req 农户、农具、数量与租期
+     * @return 新建的租借单
+     */
+    @Transactional
+    public Rental createRentalForFarmer(Long userId, AdminRentalRequest req) {
+        requireAdmin(userId);
+        requireFarmer(req.getFarmerId());
+
+        RentalRequest rentalRequest = new RentalRequest();
+        rentalRequest.setToolId(req.getToolId());
+        rentalRequest.setQuantity(req.getQuantity());
+        rentalRequest.setStartTime(req.getStartTime());
+        rentalRequest.setEndTime(req.getEndTime());
+        return rentalService.create(req.getFarmerId(), rentalRequest);
+    }
+
+    private void requireFarmer(Long farmerId) {
+        User farmer = userMapper.selectById(farmerId);
+        if (farmer == null || !"FARMER".equals(farmer.getRole())) {
+            throw new BusinessException(404, "农户不存在");
         }
     }
 }

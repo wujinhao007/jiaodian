@@ -17,6 +17,12 @@ import NewsCategory from '../views/NewsCategory.vue'
 import NoticeCreate from '../views/NoticeCreate.vue'
 import Profile from '../views/Profile.vue'
 import FarmerManagement from '../views/FarmerManagement.vue'
+import AdminOrder from '../views/AdminOrder.vue'
+import StatisticsDashboard from '../views/statistics/Dashboard.vue'
+import StatisticsBusiness from '../views/statistics/BusinessAnalysis.vue'
+import StatisticsRevenue from '../views/statistics/RevenueAnalysis.vue'
+import StatisticsStock from '../views/statistics/StockWarning.vue'
+import StatisticsLedger from '../views/statistics/BusinessLedger.vue'
 import ProduceCenter from '../views/ProduceCenter.vue'
 import ProduceCategory from '../views/ProduceCategory.vue'
 import VarietyDetail from '../views/VarietyDetail.vue'
@@ -59,7 +65,13 @@ const routes = [
     { path: '/profile', component: Profile, meta: { requiresAuth: true }},
     { path: '/admin', redirect: '/profile', meta: { requiresAdmin: true }},
     { path: '/farmer-management', component: FarmerManagement, meta: { requiresAdmin: true }},
+    { path: '/admin-order', component: AdminOrder, meta: { requiresAdmin: true }},
     { path: '/gallery-management', component: GalleryManagement, meta: { requiresAdmin: true }},
+    { path: '/statistics/dashboard', component: StatisticsDashboard, meta: { requiresAdmin: true }},
+    { path: '/statistics/business', component: StatisticsBusiness, meta: { requiresAdmin: true }},
+    { path: '/statistics/revenue', component: StatisticsRevenue, meta: { requiresAdmin: true }},
+    { path: '/statistics/stock', component: StatisticsStock, meta: { requiresAdmin: true }},
+    { path: '/statistics/ledger', component: StatisticsLedger, meta: { requiresAdmin: true }},
     { path: '/:pathMatch(.*)*', redirect: '/' },
 
 ]

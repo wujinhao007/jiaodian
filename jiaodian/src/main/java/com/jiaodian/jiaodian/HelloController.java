@@ -12,6 +12,6 @@ public class HelloController {
      */
     @GetMapping("/")
     public String welcome() {
-        return "椒点系统欢迎你！";
+        return "纳雍县八零版种养殖农民专业合作社欢迎你！";
     }
 }

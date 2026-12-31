@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="detail-card">
+    <text class="detail-title">{{notice.title}}</text>
+    <text wx:if="{{notice.dateText}}" class="detail-date">{{notice.dateText}}</text>
+    <view class="detail-divider"></view>
+    <rich-text wx:if="{{notice.nodes.length}}" nodes="{{notice.nodes}}"></rich-text>
+    <text wx:else class="muted">暂无内容</text>
+    <video
+      wx:if="{{notice.videoUrl}}"
+      class="detail-video"
+      src="{{notice.videoUrl}}"
+      controls
+    ></video>
+  </view>
+</view>

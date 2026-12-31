@@ -1,0 +1,42 @@
+<view class="page">
+  <scroll-view wx:if="{{!loading}}" class="category-bar" scroll-x="true" enable-flex="true">
+    <view class="category-list">
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        class="category-tab {{item === activeCategory ? 'category-tab-active' : ''}}"
+        data-category="{{item}}"
+        bindtap="onCategoryTap"
+      >{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="empty">正在加载农资…</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">暂无农资，稍后再来看看</view>
+
+  <view
+    wx:for="{{list}}"
+    wx:key="id"
+    class="product-card"
+    data-id="{{item.id}}"
+    bindtap="goDetail"
+  >
+    <view class="product-thumb">
+      <image
+        wx:if="{{item.imageUrl}}"
+        class="product-thumb-img"
+        src="{{item.imageUrl}}"
+        mode="aspectFill"
+        data-index="{{index}}"
+        binderror="onImageError"
+      />
+      <text wx:else class="product-thumb-placeholder">🧪</text>
+    </view>
+    <view class="product-info">
+      <text class="product-name">{{item.name}}</text>
+      <text class="product-price">{{item.priceText}}</text>
+      <text class="product-stock {{item.soldOut ? 'product-soldout' : ''}}">{{item.stockText}}</text>
+    </view>
+    <text class="product-arrow">›</text>
+  </view>
+</view>

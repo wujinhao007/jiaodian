@@ -14,4 +14,6 @@ public class GalleryPhoto {
     private String title;
     private String image;
     private String description;
+    /** 图集照片附带的视频地址，可为空。 */
+    private String video;
 }

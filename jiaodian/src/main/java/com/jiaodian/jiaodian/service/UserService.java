@@ -1,6 +1,7 @@
 package com.jiaodian.jiaodian.service;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -8,9 +9,13 @@ import com.jiaodian.jiaodian.common.BusinessException;
 import com.jiaodian.jiaodian.dto.LoginRequest;
 import com.jiaodian.jiaodian.dto.ProfileRequest;
 import com.jiaodian.jiaodian.dto.RegisterRequest;
+import com.jiaodian.jiaodian.entity.ProducePurchase;
+import com.jiaodian.jiaodian.entity.ReliefFund;
 import com.jiaodian.jiaodian.entity.Rental;
 import com.jiaodian.jiaodian.entity.Reservation;
 import com.jiaodian.jiaodian.entity.User;
+import com.jiaodian.jiaodian.mapper.ProducePurchaseMapper;
+import com.jiaodian.jiaodian.mapper.ReliefFundMapper;
 import com.jiaodian.jiaodian.mapper.RentalMapper;
 import com.jiaodian.jiaodian.mapper.ReservationMapper;
 import com.jiaodian.jiaodian.mapper.UserMapper;
@@ -32,6 +37,10 @@ public class UserService {
     private ReservationMapper reservationMapper;
     @Autowired
     private RentalMapper rentalMapper;
+    @Autowired
+    private ProducePurchaseMapper producePurchaseMapper;
+    @Autowired
+    private ReliefFundMapper reliefFundMapper;
     @Autowired
     private JwtUtil jwtUtil;
 
@@ -88,6 +97,18 @@ public class UserService {
         rentalQuery.eq("user_id", id);
         if (rentalMapper.selectCount(rentalQuery) > 0) {
             throw new BusinessException(409, "该用户已有农具租借记录，无法删除");
+        }
+
+        QueryWrapper<ProducePurchase> purchaseQuery = new QueryWrapper<>();
+        purchaseQuery.eq("user_id", id);
+        if (producePurchaseMapper.selectCount(purchaseQuery) > 0) {
+            throw new BusinessException(409, "该用户已有农产品收购记录，无法删除");
+        }
+
+        QueryWrapper<ReliefFund> reliefQuery = new QueryWrapper<>();
+        reliefQuery.eq("user_id", id);
+        if (reliefFundMapper.selectCount(reliefQuery) > 0) {
+            throw new BusinessException(409, "该用户已有救助金发放记录，无法删除");
         }
 
         return userMapper.deleteById(id);
@@ -170,6 +191,7 @@ public class UserService {
         user.setUsername(username);
         user.setPassword(hashedPassword);
         user.setRole("FARMER");
+        user.setCreateTime(new Date());
         try {
             userMapper.insert(user);
         } catch (DuplicateKeyException e) {

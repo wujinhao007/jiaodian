@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import axios from 'axios'
 import homeBanners from '../config/homeBanners'
 import SiteFooter from '../components/SiteFooter.vue'
+import ImageLightbox from '../components/ImageLightbox.vue'
 import { parseRichContent, safeResourceUrl } from '../utils/richContent'
 
 const activeSlideIndex = ref(0)
@@ -15,6 +16,7 @@ const galleryLoading = ref(true)
 const productsError = ref('')
 const newsError = ref('')
 const galleryError = ref('')
+const activeGalleryImage = ref(null)
 const enabledBanners = computed(() => homeBanners
   .filter((banner) => banner.enabled)
   .slice()
@@ -109,6 +111,20 @@ function previewContent(value) {
   return parseRichContent(value).map((part) => part.text).join('')
 }
 
+/**
+ * 打开图集大图预览。
+ * @param {object} image 图集记录
+ */
+function openGallery(image) {
+  activeGalleryImage.value = {
+    src: safeResourceUrl(image.image) || '/images/home-banner-1.png',
+    alt: image.title,
+    title: image.title,
+    description: image.description,
+    video: safeResourceUrl(image.video) || ''
+  }
+}
+
 onMounted(() => {
   startAutoplay()
   loadProducts()
@@ -144,7 +160,7 @@ onUnmounted(stopAutoplay)
       <div class="home-hero-copy" aria-live="polite">
         <Transition name="home-banner-copy" mode="out-in">
           <div :key="activeBanner.id" class="home-hero-copy-content">
-            <p class="home-eyebrow"><span></span> 椒点 · 农业合作社服务平台</p>
+            <p class="home-eyebrow"><span></span> 纳雍县八零版种养殖农民专业合作社</p>
             <h1>{{ activeBanner.title }}</h1>
             <p class="home-lead">{{ activeBanner.description }}</p>
             <router-link class="home-primary" :to="activeBanner.href">
@@ -191,7 +207,7 @@ onUnmounted(stopAutoplay)
 
     <section v-else class="home-hero home-hero-empty" aria-label="首页推荐">
       <div class="home-hero-copy">
-        <h1>椒点 · 农业合作社服务平台</h1>
+        <h1>纳雍县八零版种养殖农民专业合作社</h1>
         <p class="home-lead">农资信息清晰可查，农具申请在线办理，让合作社服务触手可及。</p>
         <router-link class="home-primary" to="/products">浏览农资目录 <span>→</span></router-link>
       </div>
@@ -280,7 +296,7 @@ onUnmounted(stopAutoplay)
       <div class="home-about-copy">
         <p class="home-section-kicker">ABOUT JIAODIAN</p>
         <h2>让信息走近农户<br />让服务连接田间</h2>
-        <p>椒点平台围绕合作社日常服务建设，支持农资目录查询、农具租借申请与合作社通知、行业新闻浏览。登录后，农户可以提交申请、查看办理状态；管理员可以在线审核并维护服务信息。</p>
+        <p>纳雍县八零版种养殖农民专业合作社围绕合作社日常服务建设，支持农资目录查询、农具租借申请与合作社通知、行业新闻浏览。登录后，农户可以提交申请、查看办理状态；管理员可以在线审核并维护服务信息。</p>
         <router-link class="home-about-link" to="/about">了解合作社服务 <span>→</span></router-link>
       </div>
     </section>
@@ -301,6 +317,12 @@ onUnmounted(stopAutoplay)
             loading="lazy"
             decoding="async"
           />
+          <button
+            class="home-gallery-open"
+            type="button"
+            :aria-label="`放大查看：${image.title}`"
+            @click="openGallery(image)"
+          ></button>
           <figcaption>
             <strong>{{ image.title }}</strong>
             <span v-if="image.description">{{ image.description }}</span>
@@ -308,6 +330,7 @@ onUnmounted(stopAutoplay)
         </figure>
       </div>
       <p v-else class="home-feedback">图集内容正在整理中，敬请期待。</p>
+      <ImageLightbox :image="activeGalleryImage" @close="activeGalleryImage = null" />
     </section>
 
     <section id="news" class="home-section home-notices-section">
@@ -339,8 +362,11 @@ onUnmounted(stopAutoplay)
         <div>
           <p class="home-section-kicker">CONTACT THE COOPERATIVE</p>
           <h2 id="contact-title">联系我们</h2>
-          <p>办理农资预定、农具租借或咨询产品信息，请查看合作社最新通知，或进入业务办理页面。</p>
-          <small>联系电话及办公地址以合作社最新公布的信息为准。</small>
+          <p>办理农资预定、农具租借或咨询产品信息，可电话或邮箱联系我们，也可查看合作社最新通知。</p>
+          <ul class="home-contact-info">
+            <li><b>电话</b><a href="tel:8386298684">8386298684</a></li>
+            <li><b>邮箱</b><a href="mailto:2427825939@qq.com">2427825939@qq.com</a></li>
+          </ul>
         </div>
         <div class="home-contact-actions">
           <router-link to="/news/company">查看合作社通知 <span>→</span></router-link>

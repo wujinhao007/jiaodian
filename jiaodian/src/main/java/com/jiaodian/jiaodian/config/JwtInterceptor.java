@@ -13,6 +13,11 @@ import jakarta.servlet.http.HttpServletResponse;
  * 在 MVC 请求进入 Controller 前验证 Bearer JWT，并将令牌中的用户 ID 放入请求属性。
  */
 public class JwtInterceptor implements HandlerInterceptor {
+    /** 剩余有效期不足 15 天时，为本次请求签发新的 30 天令牌。 */
+    private static final long RENEW_THRESHOLD_MILLIS = 15L * 24 * 60 * 60 * 1000;
+    /** 响应头名称，前端读取后替换本地保存的旧令牌。 */
+    public static final String REFRESHED_TOKEN_HEADER = "X-Refreshed-Token";
+
     private final JwtUtil jwtUtil;
 
     public JwtInterceptor(JwtUtil jwtUtil) {
@@ -51,6 +56,9 @@ public class JwtInterceptor implements HandlerInterceptor {
         }
 
         request.setAttribute("userId", userId);
+        if (jwtUtil.getRemainingMillis(token) < RENEW_THRESHOLD_MILLIS) {
+            response.setHeader(REFRESHED_TOKEN_HEADER, jwtUtil.createToken(userId));
+        }
         return true;
     }
 
@@ -70,7 +78,8 @@ public class JwtInterceptor implements HandlerInterceptor {
                 || path.matches("/produce-varieties/\\d+")
                 || "/notifications".equals(path)
                 || path.startsWith("/uploads/news/")
-                || path.startsWith("/uploads/catalog/");
+                || path.startsWith("/uploads/catalog/")
+                || path.startsWith("/uploads/videos/");
     }
 }
 

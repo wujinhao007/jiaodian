@@ -5,9 +5,16 @@ import axios from 'axios'
 const activeTab = ref('farmers')
 const activeFarmerBusiness = ref('products')
 const farmerSearch = ref('')
+const farmerAddressFilter = ref('')
 const productSearch = ref('')
-const toolSearch = ref('')
+const productAddressFilter = ref('')
+const productItemFilter = ref('')
+const productReviewFilter = ref('all')
 const productStatusFilter = ref('all')
+const toolSearch = ref('')
+const toolAddressFilter = ref('')
+const toolItemFilter = ref('')
+const toolReviewFilter = ref('all')
 const toolStatusFilter = ref('all')
 const farmers = ref([])
 const transactions = ref([])
@@ -25,38 +32,89 @@ const productTransactions = computed(() =>
 const toolTransactions = computed(() =>
   transactions.value.filter((record) => record.recordType === '农具租借')
 )
+const farmerAddressOptions = computed(() => distinctValues(farmers.value, 'address'))
+const productAddressOptions = computed(() => distinctValues(productTransactions.value, 'farmerAddress'))
+const productItemOptions = computed(() => distinctValues(productTransactions.value, 'itemName'))
+const toolAddressOptions = computed(() => distinctValues(toolTransactions.value, 'farmerAddress'))
+const toolItemOptions = computed(() => distinctValues(toolTransactions.value, 'itemName'))
 const filteredFarmers = computed(() =>
-  filterByName(farmers.value, farmerSearch.value, ['name', 'username'])
+  filterFarmers(farmers.value, farmerSearch.value, farmerAddressFilter.value)
 )
 const filteredProductTransactions = computed(() =>
-  filterByCompletion(
-    filterByName(productTransactions.value, productSearch.value, ['farmerName', 'itemName']),
-    productStatusFilter.value
-  )
+  filterTransactions(productTransactions.value, {
+    keyword: productSearch.value,
+    fields: ['farmerName', 'itemName'],
+    address: productAddressFilter.value,
+    item: productItemFilter.value,
+    review: productReviewFilter.value,
+    completion: productStatusFilter.value
+  })
 )
 const filteredToolTransactions = computed(() =>
-  filterByCompletion(
-    filterByName(toolTransactions.value, toolSearch.value, ['farmerName', 'itemName']),
-    toolStatusFilter.value
-  )
+  filterTransactions(toolTransactions.value, {
+    keyword: toolSearch.value,
+    fields: ['farmerName', 'itemName'],
+    address: toolAddressFilter.value,
+    item: toolItemFilter.value,
+    review: toolReviewFilter.value,
+    completion: toolStatusFilter.value
+  })
 )
 const loading = ref(true)
 const detailLoading = ref(false)
 const error = ref('')
 const detailError = ref('')
 
-function filterByName(records, query, fields) {
-  const keyword = query.trim().toLocaleLowerCase()
-  if (!keyword) return records
-  return records.filter((record) =>
-    fields.some((field) => String(record[field] || '').toLocaleLowerCase().includes(keyword))
-  )
+function distinctValues(records, field) {
+  const values = records
+    .map((record) => String(record[field] || '').trim())
+    .filter((value) => value && value !== '未填写')
+  return [...new Set(values)]
 }
 
-function filterByCompletion(records, status) {
-  if (status === 'completed') return records.filter((record) => Boolean(record.completed))
-  if (status === 'pending') return records.filter((record) => !record.completed)
-  return records
+function filterFarmers(records, query, address) {
+  const keyword = query.trim().toLocaleLowerCase()
+  return records.filter((record) => {
+    const matchesKeyword = !keyword || ['name', 'username'].some((field) =>
+      String(record[field] || '').toLocaleLowerCase().includes(keyword)
+    )
+    const matchesAddress = !address || record.address === address
+    return matchesKeyword && matchesAddress
+  })
+}
+
+/**
+ * 按关键字、地址、农资/农具名称、审核结果和完成状态叠加筛选业务记录。
+ *
+ * @param {Array} records 业务记录
+ * @param {object} options 各筛选项
+ * @returns {Array} 满足全部条件的记录
+ */
+function filterTransactions(records, options) {
+  const keyword = options.keyword.trim().toLocaleLowerCase()
+  return records.filter((record) => {
+    if (keyword && !options.fields.some((field) =>
+      String(record[field] || '').toLocaleLowerCase().includes(keyword)
+    )) {
+      return false
+    }
+    if (options.address && (record.farmerAddress || '未填写') !== options.address) {
+      return false
+    }
+    if (options.item && record.itemName !== options.item) {
+      return false
+    }
+    if (options.review !== 'all' && record.status !== options.review) {
+      return false
+    }
+    if (options.completion === 'completed' && !record.completed) {
+      return false
+    }
+    if (options.completion === 'pending' && record.completed) {
+      return false
+    }
+    return true
+  })
 }
 
 function authConfig() {
@@ -130,6 +188,28 @@ async function toggleCompletion(record, recordType, event) {
   }
 }
 
+/**
+ * 删除指定农户账号；后端在存在预定或租借记录时会拒绝并返回提示。
+ *
+ * @param {object} farmer 待删除的农户
+ */
+async function deleteFarmer(farmer) {
+  const label = farmer.name || farmer.username || '该农户'
+  if (!window.confirm(`确定删除农户账号“${label}”吗？删除后无法恢复。`)) return
+  try {
+    await axios.delete(`/api/users/${farmer.id}`, authConfig())
+    farmers.value = farmers.value.filter((item) => item.id !== farmer.id)
+    transactions.value = transactions.value.filter((record) => record.farmerId !== farmer.id)
+    if (selectedFarmer.value?.id === farmer.id) {
+      selectedFarmer.value = null
+      farmerTransactions.value = []
+    }
+    alert('农户账号已删除')
+  } catch (err) {
+    alert(err.response?.data?.message || '删除农户账号失败，请稍后重试')
+  }
+}
+
 function todayStamp() {
   const now = new Date()
   const pad = (value) => String(value).padStart(2, '0')
@@ -147,22 +227,38 @@ async function exportXlsx(filename, sheetName, headers, rows, widths) {
   writeFile(workbook, filename)
 }
 
+function exportFarmers() {
+  exportXlsx(
+    `农户名册_${todayStamp()}.xlsx`,
+    '农户名册',
+    ['姓名', '账号', '电话', '地址'],
+    filteredFarmers.value.map((farmer) => [
+      farmer.name || '未填写',
+      farmer.username || '—',
+      farmer.phone || '未填写',
+      farmer.address || '未填写'
+    ]),
+    [14, 16, 18, 32]
+  )
+}
+
 function exportProductTransactions() {
   exportXlsx(
     `农资汇总_${todayStamp()}.xlsx`,
     '农资汇总',
-    ['审核完成时间', '申购农户', '电话', '农资', '数量', '审核结果', '审核意见', '状态'],
+    ['审核完成时间', '申购农户', '电话', '地址', '农资', '数量', '审核结果', '审核意见', '状态'],
     filteredProductTransactions.value.map((record) => [
       formatDate(record.transactionTime),
       record.farmerName || '未填写',
       record.farmerPhone || '未填写',
+      record.farmerAddress || '未填写',
       record.itemName,
       `${record.quantity} ${record.unit || ''}`.trim(),
       statusLabel(record.status),
       record.reviewComment || '—',
       record.completed ? '已完成' : '未完成'
     ]),
-    [21, 14, 16, 16, 10, 12, 20, 10]
+    [21, 14, 16, 26, 16, 10, 12, 20, 10]
   )
 }
 
@@ -170,11 +266,12 @@ function exportToolTransactions() {
   exportXlsx(
     `农具汇总_${todayStamp()}.xlsx`,
     '农具汇总',
-    ['审核完成时间', '租借农户', '电话', '农具', '数量', '租期', '审核结果', '审核意见', '状态'],
+    ['审核完成时间', '租借农户', '电话', '地址', '农具', '数量', '租期', '审核结果', '审核意见', '状态'],
     filteredToolTransactions.value.map((record) => [
       formatDate(record.transactionTime),
       record.farmerName || '未填写',
       record.farmerPhone || '未填写',
+      record.farmerAddress || '未填写',
       record.itemName,
       `${record.quantity} ${record.unit || ''}`.trim(),
       `${formatDate(record.startTime)} 至 ${formatDate(record.endTime)}`,
@@ -182,7 +279,7 @@ function exportToolTransactions() {
       record.reviewComment || '—',
       record.completed ? '已完成' : '未完成'
     ]),
-    [21, 14, 16, 16, 10, 46, 12, 20, 10]
+    [21, 14, 16, 26, 16, 10, 46, 12, 20, 10]
   )
 }
 
@@ -236,14 +333,28 @@ onMounted(loadManagementData)
             <h2>农户名册</h2>
             <p>共 {{ filteredFarmers.length }} 位匹配农户；选择一位农户查看业务记录。</p>
           </div>
+          <button class="export-button" type="button" @click="exportFarmers">
+            一键导出表格
+          </button>
         </div>
-        <input
-          v-model="farmerSearch"
-          class="management-search"
-          type="search"
-          aria-label="按农户姓名查询"
-          placeholder="输入农户姓名查询"
-        />
+        <div class="filter-row">
+          <input
+            v-model="farmerSearch"
+            class="management-search"
+            type="search"
+            aria-label="按农户姓名查询"
+            placeholder="输入农户姓名或账号查询"
+          />
+          <label class="filter-field">
+            地址
+            <select v-model="farmerAddressFilter" aria-label="按农户地址筛选">
+              <option value="">全部地址</option>
+              <option v-for="address in farmerAddressOptions" :key="address" :value="address">
+                {{ address }}
+              </option>
+            </select>
+          </label>
+        </div>
         <div class="table-scroll">
           <table>
             <thead>
@@ -257,6 +368,9 @@ onMounted(loadManagementData)
                 <td>
                   <button class="text-button" type="button" @click="showFarmer(farmer)">
                     查看业务
+                  </button>
+                  <button class="text-button danger-text" type="button" @click="deleteFarmer(farmer)">
+                    删除账号
                   </button>
                 </td>
               </tr>
@@ -350,49 +464,64 @@ onMounted(loadManagementData)
         <div class="section-heading">
           <div>
             <h2>农资汇总</h2>
-            <p>按申购农户或农资名称查询；共 {{ filteredProductTransactions.length }} 条匹配记录。</p>
+            <p>按地址、农资、审核结果和状态叠加筛选；共 {{ filteredProductTransactions.length }} 条匹配记录。</p>
           </div>
           <button class="export-button" type="button" @click="exportProductTransactions">
             一键导出表格
           </button>
         </div>
-        <input
-          v-model="productSearch"
-          class="management-search"
-          type="search"
-          aria-label="按农户或农资名称查询"
-          placeholder="输入农户姓名或农资名称查询"
-        />
-        <div class="status-filters" role="group" aria-label="按完成状态筛选农资记录">
-          <button
-            type="button"
-            :aria-pressed="productStatusFilter === 'all'"
-            :class="{ active: productStatusFilter === 'all' }"
-            @click="productStatusFilter = 'all'"
-          >全部</button>
-          <button
-            type="button"
-            :aria-pressed="productStatusFilter === 'completed'"
-            :class="{ active: productStatusFilter === 'completed' }"
-            @click="productStatusFilter = 'completed'"
-          >已完成</button>
-          <button
-            type="button"
-            :aria-pressed="productStatusFilter === 'pending'"
-            :class="{ active: productStatusFilter === 'pending' }"
-            @click="productStatusFilter = 'pending'"
-          >未完成</button>
+        <div class="filter-row">
+          <input
+            v-model="productSearch"
+            class="management-search"
+            type="search"
+            aria-label="按农户或农资名称查询"
+            placeholder="输入农户姓名或农资名称查询"
+          />
+          <label class="filter-field">
+            地址
+            <select v-model="productAddressFilter" aria-label="按农户地址筛选农资记录">
+              <option value="">全部地址</option>
+              <option v-for="address in productAddressOptions" :key="address" :value="address">
+                {{ address }}
+              </option>
+            </select>
+          </label>
+          <label class="filter-field">
+            农资
+            <select v-model="productItemFilter" aria-label="按农资筛选">
+              <option value="">全部农资</option>
+              <option v-for="item in productItemOptions" :key="item" :value="item">{{ item }}</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            审核结果
+            <select v-model="productReviewFilter" aria-label="按审核结果筛选农资记录">
+              <option value="all">全部结果</option>
+              <option value="APPROVED">审核通过</option>
+              <option value="REJECTED">审核未通过</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            状态
+            <select v-model="productStatusFilter" aria-label="按完成状态筛选农资记录">
+              <option value="all">全部状态</option>
+              <option value="completed">已完成</option>
+              <option value="pending">未完成</option>
+            </select>
+          </label>
         </div>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>审核完成时间</th><th>申购农户</th><th>电话</th><th>农资</th><th>数量</th><th>审核结果</th><th>审核意见</th><th>状态</th><th>勾选完成</th></tr>
+              <tr><th>审核完成时间</th><th>申购农户</th><th>电话</th><th>地址</th><th>农资</th><th>数量</th><th>审核结果</th><th>审核意见</th><th>状态</th><th>勾选完成</th></tr>
             </thead>
             <tbody>
               <tr v-for="record in filteredProductTransactions" :key="record.id">
                 <td>{{ formatDate(record.transactionTime) }}</td>
                 <td>{{ record.farmerName || '未填写' }}</td>
                 <td>{{ record.farmerPhone || '未填写' }}</td>
+                <td>{{ record.farmerAddress || '未填写' }}</td>
                 <td>{{ record.itemName }}</td>
                 <td>{{ record.quantity }} {{ record.unit || '' }}</td>
                 <td>
@@ -417,7 +546,7 @@ onMounted(loadManagementData)
                 </td>
               </tr>
               <tr v-if="filteredProductTransactions.length === 0">
-                <td colspan="9" class="empty-cell">没有找到匹配的农资记录。</td>
+                <td colspan="10" class="empty-cell">没有找到匹配的农资记录。</td>
               </tr>
             </tbody>
           </table>
@@ -428,49 +557,64 @@ onMounted(loadManagementData)
         <div class="section-heading">
           <div>
             <h2>农具汇总</h2>
-            <p>按租借农户或农具名称查询；共 {{ filteredToolTransactions.length }} 条匹配记录。</p>
+            <p>按地址、农具、审核结果和状态叠加筛选；共 {{ filteredToolTransactions.length }} 条匹配记录。</p>
           </div>
           <button class="export-button" type="button" @click="exportToolTransactions">
             一键导出表格
           </button>
         </div>
-        <input
-          v-model="toolSearch"
-          class="management-search"
-          type="search"
-          aria-label="按农户或农具名称查询"
-          placeholder="输入农户姓名或农具名称查询"
-        />
-        <div class="status-filters" role="group" aria-label="按完成状态筛选农具记录">
-          <button
-            type="button"
-            :aria-pressed="toolStatusFilter === 'all'"
-            :class="{ active: toolStatusFilter === 'all' }"
-            @click="toolStatusFilter = 'all'"
-          >全部</button>
-          <button
-            type="button"
-            :aria-pressed="toolStatusFilter === 'completed'"
-            :class="{ active: toolStatusFilter === 'completed' }"
-            @click="toolStatusFilter = 'completed'"
-          >已完成</button>
-          <button
-            type="button"
-            :aria-pressed="toolStatusFilter === 'pending'"
-            :class="{ active: toolStatusFilter === 'pending' }"
-            @click="toolStatusFilter = 'pending'"
-          >未完成</button>
+        <div class="filter-row">
+          <input
+            v-model="toolSearch"
+            class="management-search"
+            type="search"
+            aria-label="按农户或农具名称查询"
+            placeholder="输入农户姓名或农具名称查询"
+          />
+          <label class="filter-field">
+            地址
+            <select v-model="toolAddressFilter" aria-label="按农户地址筛选农具记录">
+              <option value="">全部地址</option>
+              <option v-for="address in toolAddressOptions" :key="address" :value="address">
+                {{ address }}
+              </option>
+            </select>
+          </label>
+          <label class="filter-field">
+            农具
+            <select v-model="toolItemFilter" aria-label="按农具筛选">
+              <option value="">全部农具</option>
+              <option v-for="item in toolItemOptions" :key="item" :value="item">{{ item }}</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            审核结果
+            <select v-model="toolReviewFilter" aria-label="按审核结果筛选农具记录">
+              <option value="all">全部结果</option>
+              <option value="APPROVED">审核通过</option>
+              <option value="REJECTED">审核未通过</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            状态
+            <select v-model="toolStatusFilter" aria-label="按完成状态筛选农具记录">
+              <option value="all">全部状态</option>
+              <option value="completed">已完成</option>
+              <option value="pending">未完成</option>
+            </select>
+          </label>
         </div>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>审核完成时间</th><th>租借农户</th><th>电话</th><th>农具</th><th>数量</th><th>租期</th><th>审核结果</th><th>审核意见</th><th>状态</th><th>勾选完成</th></tr>
+              <tr><th>审核完成时间</th><th>租借农户</th><th>电话</th><th>地址</th><th>农具</th><th>数量</th><th>租期</th><th>审核结果</th><th>审核意见</th><th>状态</th><th>勾选完成</th></tr>
             </thead>
             <tbody>
               <tr v-for="record in filteredToolTransactions" :key="record.id">
                 <td>{{ formatDate(record.transactionTime) }}</td>
                 <td>{{ record.farmerName || '未填写' }}</td>
                 <td>{{ record.farmerPhone || '未填写' }}</td>
+                <td>{{ record.farmerAddress || '未填写' }}</td>
                 <td>{{ record.itemName }}</td>
                 <td>{{ record.quantity }} {{ record.unit || '' }}</td>
                 <td>{{ formatDate(record.startTime) }} 至 {{ formatDate(record.endTime) }}</td>
@@ -496,7 +640,7 @@ onMounted(loadManagementData)
                 </td>
               </tr>
               <tr v-if="filteredToolTransactions.length === 0">
-                <td colspan="10" class="empty-cell">没有找到匹配的农具记录。</td>
+                <td colspan="11" class="empty-cell">没有找到匹配的农具记录。</td>
               </tr>
             </tbody>
           </table>
@@ -647,29 +791,46 @@ h2 {
   background: #e2eede;
 }
 
-.status-filters {
+.filter-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 10px 14px;
   margin: 0 0 18px;
 }
 
-.status-filters button {
-  padding: 7px 16px;
-  border: 1px solid #dbe4d8;
-  border-radius: 999px;
-  color: #657568;
-  background: #fff;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
+.filter-row .management-search {
+  margin: 0;
 }
 
-.status-filters button.active {
-  color: #245c39;
-  border-color: #b9d3bd;
-  background: #edf4e8;
-  font-weight: 700;
+.filter-field {
+  display: grid;
+  gap: 5px;
+  color: #52675a;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.filter-field select {
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid #dbe4d8;
+  border-radius: 10px;
+  color: #46584b;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.filter-field select:focus {
+  border-color: #6f9d79;
+  outline: 3px solid rgba(52, 120, 76, 0.12);
+}
+
+.danger-text {
+  margin-left: 12px;
+  color: #a94037;
 }
 
 .completion-check {

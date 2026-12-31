@@ -49,6 +49,13 @@ public class NotificationController {
         return Result.success(notificationService.uploadImage(userId, file));
     }
 
+    @PostMapping(value = "/notifications/videos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Result<String> uploadVideo(
+            @RequestAttribute("userId") Long userId,
+            @RequestPart("file") MultipartFile file) {
+        return Result.success(notificationService.uploadVideo(userId, file));
+    }
+
     @PutMapping("/notifications/{id}")
     public Result<Notification> update(
             @RequestAttribute("userId") Long userId,

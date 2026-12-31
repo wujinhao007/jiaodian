@@ -16,6 +16,10 @@ const listLoading = ref(true)
 const listError = ref('')
 const isPublishing = ref(false)
 const isUploadingImage = ref(false)
+const isUploadingVideo = ref(false)
+const videoUrl = ref('')
+const videoFileInput = ref(null)
+const editVideoFileInput = ref(null)
 const editingId = ref(null)
 const editDraft = ref(null)
 const isSavingEdit = ref(false)
@@ -160,16 +164,74 @@ async function publish() {
     await axios.post('/api/notifications', {
       title: title.value,
       content: content.value,
-      category: category.value
+      category: category.value,
+      video: videoUrl.value.trim() || null
     })
     alert('发布成功')
     title.value = ''
     content.value = ''
+    videoUrl.value = ''
     await loadNews()
   } catch (err) {
     alert(err.response?.data?.message || '发布失败，请稍后重试')
   } finally {
     isPublishing.value = false
+  }
+}
+
+/**
+ * 上传视频文件到后端，返回可直接访问的站内地址。
+ * @param {File} file 视频文件
+ * @returns {Promise<string>} 视频地址
+ */
+async function uploadVideoFile(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const response = await axios.post('/api/notifications/videos', formData)
+  const url = response.data.data
+  if (!isSafeResourceUrl(url)) {
+    throw new Error('视频上传接口返回了无效地址')
+  }
+  return url
+}
+
+async function uploadSelectedVideo(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  if (file.size > 50 * 1024 * 1024) {
+    alert('视频不能超过 50 MB')
+    event.target.value = ''
+    return
+  }
+
+  isUploadingVideo.value = true
+  try {
+    videoUrl.value = await uploadVideoFile(file)
+  } catch (err) {
+    alert(err.response?.data?.message || err.message || '视频上传失败')
+  } finally {
+    isUploadingVideo.value = false
+    event.target.value = ''
+  }
+}
+
+async function uploadEditVideo(event) {
+  const file = event.target.files?.[0]
+  if (!file || !editDraft.value) return
+  if (file.size > 50 * 1024 * 1024) {
+    alert('视频不能超过 50 MB')
+    event.target.value = ''
+    return
+  }
+
+  isUploadingVideo.value = true
+  try {
+    editDraft.value.video = await uploadVideoFile(file)
+  } catch (err) {
+    alert(err.response?.data?.message || err.message || '视频上传失败')
+  } finally {
+    isUploadingVideo.value = false
+    event.target.value = ''
   }
 }
 
@@ -179,7 +241,8 @@ function startEditing(item) {
     title: item.title,
     content: item.content,
     category: item.category,
-    link: item.link || ''
+    link: item.link || '',
+    video: item.video || ''
   }
 }
 
@@ -296,10 +359,43 @@ watch(isManagementPage, (isManagement) => {
             required
           ></textarea>
         </label>
+        <label>
+          视频（可选）
+          <span class="editor-toolbar">
+            <button
+              type="button"
+              class="editor-insert"
+              :disabled="isUploadingVideo || isPublishing"
+              @click="videoFileInput?.click()"
+            >{{ isUploadingVideo ? '上传中…' : '上传视频' }}</button>
+            <button
+              v-if="videoUrl"
+              type="button"
+              class="editor-insert"
+              :disabled="isUploadingVideo || isPublishing"
+              @click="videoUrl = ''"
+            >移除视频</button>
+            <small>支持 MP4/WebM，单个不超过 50 MB。</small>
+          </span>
+          <input
+            ref="videoFileInput"
+            class="image-file-input"
+            type="file"
+            accept="video/mp4,video/webm"
+            aria-label="选择要上传的视频"
+            @change="uploadSelectedVideo"
+          />
+          <video
+            v-if="safeResourceUrl(videoUrl)"
+            :src="safeResourceUrl(videoUrl)"
+            controls
+            class="video-preview"
+          ></video>
+        </label>
         <div class="form-actions">
           <router-link to="/profile">返回个人中心</router-link>
-          <button type="submit" :disabled="isPublishing || isUploadingImage">
-            {{ isPublishing ? '发布中…' : isUploadingImage ? '图片上传中…' : '发布新闻' }}
+          <button type="submit" :disabled="isPublishing || isUploadingImage || isUploadingVideo">
+            {{ isPublishing ? '发布中…' : isUploadingImage ? '图片上传中…' : isUploadingVideo ? '视频上传中…' : '发布新闻' }}
           </button>
         </div>
       </form>
@@ -382,6 +478,39 @@ watch(isManagementPage, (isManagement) => {
                 附加链接（可选）
                 <input v-model="editDraft.link" placeholder="https://example.com" />
               </label>
+              <label>
+                视频（可选）
+                <span class="editor-toolbar">
+                  <button
+                    type="button"
+                    class="editor-insert"
+                    :disabled="isUploadingVideo || isSavingEdit"
+                    @click="editVideoFileInput?.click()"
+                  >{{ isUploadingVideo ? '上传中…' : '上传视频' }}</button>
+                  <button
+                    v-if="editDraft.video"
+                    type="button"
+                    class="editor-insert"
+                    :disabled="isUploadingVideo || isSavingEdit"
+                    @click="editDraft.video = ''"
+                  >移除视频</button>
+                  <small>支持 MP4/WebM，单个不超过 50 MB。</small>
+                </span>
+                <input
+                  ref="editVideoFileInput"
+                  class="image-file-input"
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  aria-label="选择要替换的视频"
+                  @change="uploadEditVideo"
+                />
+                <video
+                  v-if="safeResourceUrl(editDraft.video)"
+                  :src="safeResourceUrl(editDraft.video)"
+                  controls
+                  class="video-preview"
+                ></video>
+              </label>
               <div class="news-actions">
                 <button type="submit" :disabled="isSavingEdit">
                   {{ isSavingEdit ? '保存中…' : '保存修改' }}
@@ -409,6 +538,12 @@ watch(isManagementPage, (isManagement) => {
                 <span v-else>{{ part.text }}</span>
               </template>
             </p>
+            <video
+              v-if="safeResourceUrl(item.video)"
+              :src="safeResourceUrl(item.video)"
+              controls
+              class="news-item-video"
+            ></video>
             <a v-if="safeResourceUrl(item.link)" :href="safeResourceUrl(item.link)" target="_blank" rel="noopener noreferrer">
               查看详情
             </a>
@@ -666,6 +801,22 @@ textarea {
 
 .image-file-input {
   display: none;
+}
+
+.video-preview {
+  width: 100%;
+  max-height: 360px;
+  border-radius: 9px;
+  background: #0b1a10;
+}
+
+.news-item-video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: #0b1a10;
 }
 
 textarea {

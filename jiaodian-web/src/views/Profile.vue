@@ -13,6 +13,58 @@ const isEditingProfile = ref(false)
 const isSavingProfile = ref(false)
 const profilePrompt = ref(false)
 const savedProfile = ref({ name: '', phone: '', address: '' })
+const openAdminGroup = ref('review')
+const adminMenus = [
+  {
+    key: 'stats',
+    label: '数据统计',
+    hint: '经营看板、业务分析与业务台账',
+    items: [
+      { to: '/statistics/dashboard', title: '数据概览', hint: '农户规模、待审核、库存预警与本期收支' },
+      { to: '/statistics/business', title: '业务分析', hint: '完成进度、审核效率与热度排行' },
+      { to: '/statistics/revenue', title: '经营营收', hint: '收支总览、月度趋势与农户盈利排行' },
+      { to: '/statistics/stock', title: '库存预警', hint: '库存低于阈值的农资与农具清单' },
+      { to: '/statistics/ledger', title: '业务台账', hint: '农产品收购与救助金发放记录' }
+    ]
+  },
+  {
+    key: 'review',
+    label: '审核管理',
+    hint: '农资与农具申请的审核入口',
+    items: [
+      { to: '/review', title: '农资审核', hint: '审核农资预订申请' },
+      { to: '/rental-review', title: '农具审核', hint: '审核农具租借申请' }
+    ]
+  },
+  {
+    key: 'content',
+    label: '内容与商品管理',
+    hint: '新闻通知、图集与农资农具资料',
+    items: [
+      { to: '/news-management', title: '新闻通知管理', hint: '发布新通知，或管理已发布的新闻通知' },
+      { to: '/product-management', title: '农资与农具管理', hint: '发布新产品，或管理已上架的农资和农具' },
+      { to: '/produce-category-management', title: '产品中心管理', hint: '自由设置产品中心分类、介绍及图片' },
+      { to: '/gallery-management', title: '精美图集管理', hint: '新增、编辑或删除首页图集照片' }
+    ]
+  },
+  {
+    key: 'farmer',
+    label: '农户与订单',
+    hint: '农户名册、业务汇总与代下单',
+    items: [
+      { to: '/farmer-management', title: '用户与业务管理', hint: '查看农户资料及农资、农具业务' },
+      { to: '/admin-order', title: '为农户代下单', hint: '替指定农户提交农资预定或农具租借' }
+    ]
+  }
+]
+
+/**
+ * 展开或收起管理员二级菜单。
+ * @param {string} key 分组标识
+ */
+function toggleAdminGroup(key) {
+  openAdminGroup.value = openAdminGroup.value === key ? '' : key
+}
 
 onMounted(() => {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -181,55 +233,34 @@ function logout() {
 
       <div v-if="isAdmin" class="profile-menu-group">
         <p class="profile-menu-label">管理员功能</p>
-        <router-link to="/review" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>农资审核</strong>
-            <small>审核农资预订申请</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
-        <router-link to="/rental-review" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>农具审核</strong>
-            <small>审核农具租借申请</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
-        <router-link to="/news-management" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>新闻通知管理</strong>
-            <small>发布新通知，或管理已发布的新闻通知</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
-        <router-link to="/product-management" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>农资与农具管理</strong>
-            <small>发布新产品，或管理已上架的农资和农具</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
-        <router-link to="/produce-category-management" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>产品中心管理</strong>
-            <small>自由设置产品中心分类、介绍及图片</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
-        <router-link to="/gallery-management" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>精美图集管理</strong>
-            <small>新增、编辑或删除首页图集照片</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
-        <router-link to="/farmer-management" class="profile-menu-item">
-          <span class="menu-item-copy">
-            <strong>用户与业务管理</strong>
-            <small>查看农户资料及农资、农具业务</small>
-          </span>
-          <span class="menu-arrow" aria-hidden="true">›</span>
-        </router-link>
+        <div v-for="group in adminMenus" :key="group.key" class="profile-submenu">
+          <button
+            type="button"
+            class="profile-submenu-toggle"
+            :aria-expanded="openAdminGroup === group.key"
+            @click="toggleAdminGroup(group.key)"
+          >
+            <span class="menu-item-copy">
+              <strong>{{ group.label }}</strong>
+              <small>{{ group.hint }}</small>
+            </span>
+            <span class="menu-arrow" :class="{ expanded: openAdminGroup === group.key }" aria-hidden="true">›</span>
+          </button>
+          <div v-if="openAdminGroup === group.key" class="profile-submenu-items">
+            <router-link
+              v-for="item in group.items"
+              :key="item.to"
+              :to="item.to"
+              class="profile-menu-item profile-submenu-item"
+            >
+              <span class="menu-item-copy">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.hint }}</small>
+              </span>
+              <span class="menu-arrow" aria-hidden="true">›</span>
+            </router-link>
+          </div>
+        </div>
       </div>
 
       <button type="button" class="profile-menu-item logout-item" @click="logout">
@@ -362,6 +393,52 @@ function logout() {
 
 .profile-menu-group .profile-menu-item:last-child {
   border-bottom: 0;
+}
+
+.profile-submenu {
+  border-top: 1px solid #edf0ea;
+}
+
+.profile-submenu-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px;
+  border: 0;
+  color: #52675a;
+  background: #f7f9f5;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.profile-submenu-toggle:hover {
+  background: #f1f5ed;
+}
+
+.profile-submenu-toggle .menu-arrow {
+  transition: transform 160ms ease;
+}
+
+.profile-submenu-toggle .menu-arrow.expanded {
+  transform: rotate(90deg);
+}
+
+.profile-submenu-items {
+  display: grid;
+  background: #fbfcf9;
+}
+
+.profile-submenu-item {
+  padding-left: 30px;
+  background: #fbfcf9;
+}
+
+.profile-submenu-item strong {
+  font-size: 14px;
 }
 
 .logout-item .menu-item-copy strong {
